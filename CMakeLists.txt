@@ -22,6 +22,7 @@ add_executable(VulkanEngine
 # Include directories
 target_include_directories(VulkanEngine PRIVATE
      ${PROJECT_SOURCE_DIR}/src
+     ${PROJECT_SOURCE_DIR}/external
 )
 
 # Link libraries
