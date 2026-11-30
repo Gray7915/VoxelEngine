@@ -1,32 +1,36 @@
 #pragma once
 
-#include "device.hpp"   // brings in vulkan_raii.hpp (with the OUT_OF_DATE define) and u32 types
+#include "device.hpp" // brings in vulkan_raii.hpp (with the OUT_OF_DATE define) and u32 types
 
 #include <array>
 #include <cstddef>
 
 #ifndef GLM_FORCE_DEPTH_ZERO_TO_ONE
-#define GLM_FORCE_DEPTH_ZERO_TO_ONE   // Vulkan depth range is 0..1 (better set globally in CMake)
+#define GLM_FORCE_DEPTH_ZERO_TO_ONE // Vulkan depth range is 0..1 (better set globally in CMake)
 #endif
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
-namespace Core {
+namespace Core
+{
 
 	struct Vertex
 	{
-		glm::vec2 pos;
+		glm::vec3 pos;
 		glm::vec3 color;
+		glm::vec2 texCoord;
 
 		static vk::VertexInputBindingDescription getBindingDescription()
 		{
-			return { .binding = 0, .stride = sizeof(Vertex), .inputRate = vk::VertexInputRate::eVertex };
+			return {0, sizeof(Vertex), vk::VertexInputRate::eVertex};
 		}
 
-		static std::array<vk::VertexInputAttributeDescription, 2> getAttributeDescriptions()
+		static std::array<vk::VertexInputAttributeDescription, 3> getAttributeDescriptions()
 		{
-			return { { { .location = 0, .binding = 0, .format = vk::Format::eR32G32Sfloat, .offset = offsetof(Vertex, pos) },
-					   { .location = 1, .binding = 0, .format = vk::Format::eR32G32B32Sfloat, .offset = offsetof(Vertex, color) } } };
+			return {
+				vk::VertexInputAttributeDescription(0, 0, vk::Format::eR32G32B32Sfloat, offsetof(Vertex, pos)),
+				vk::VertexInputAttributeDescription(1, 0, vk::Format::eR32G32B32Sfloat, offsetof(Vertex, color)),
+				vk::VertexInputAttributeDescription(2, 0, vk::Format::eR32G32Sfloat, offsetof(Vertex, texCoord))};
 		}
 	};
 

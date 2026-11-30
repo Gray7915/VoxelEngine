@@ -4,27 +4,28 @@
 #include <chrono>
 #include <stdexcept>
 
-namespace Core {
+namespace Core
+{
 
-	Renderer::Renderer(Device& device, Window& window, Swapchain& swapchain, Pipeline& pipeline, Descriptors& descriptors,
-		const Buffer& vertexBuffer, const Buffer& indexBuffer, u32 indexCount) :
-		device{ device },
-		window{ window },
-		swapchain{ swapchain },
-		pipeline{ pipeline },
-		descriptors{ descriptors },
-		vertexBuffer{ vertexBuffer },
-		indexBuffer{ indexBuffer },
-		indexCount{ indexCount } {
+	Renderer::Renderer(Device &device, Window &window, Swapchain &swapchain, Pipeline &pipeline, Descriptors &descriptors,
+					   const Buffer &vertexBuffer, const Buffer &indexBuffer, u32 indexCount) : device{device},
+																								window{window},
+																								swapchain{swapchain},
+																								pipeline{pipeline},
+																								descriptors{descriptors},
+																								vertexBuffer{vertexBuffer},
+																								indexBuffer{indexBuffer},
+																								indexCount{indexCount}
+	{
 		createCommandBuffers();
 		createSyncObjects();
 	}
 
 	void Renderer::createCommandBuffers()
 	{
-		vk::CommandBufferAllocateInfo allocInfo{ .commandPool = *device.getCommandPool(),
-												 .level = vk::CommandBufferLevel::ePrimary,
-												 .commandBufferCount = MAX_FRAMES_IN_FLIGHT };
+		vk::CommandBufferAllocateInfo allocInfo{.commandPool = *device.getCommandPool(),
+												.level = vk::CommandBufferLevel::ePrimary,
+												.commandBufferCount = MAX_FRAMES_IN_FLIGHT};
 		commandBuffers = vk::raii::CommandBuffers(device.getDevice(), allocInfo);
 	}
 
@@ -33,7 +34,7 @@ namespace Core {
 		for (u32 i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
 		{
 			presentCompleteSemaphores.emplace_back(device.getDevice(), vk::SemaphoreCreateInfo());
-			inFlightFences.emplace_back(device.getDevice(), vk::FenceCreateInfo{ .flags = vk::FenceCreateFlagBits::eSignaled });
+			inFlightFences.emplace_back(device.getDevice(), vk::FenceCreateInfo{.flags = vk::FenceCreateFlagBits::eSignaled});
 		}
 	}
 
@@ -45,14 +46,8 @@ namespace Core {
 		window.resetWindowResizedFlag();
 	}
 
-	void Renderer::transitionImageLayout(
-		u32                     imageIndex,
-		vk::ImageLayout         oldLayout,
-		vk::ImageLayout         newLayout,
-		vk::AccessFlags2        srcAccessMask,
-		vk::AccessFlags2        dstAccessMask,
-		vk::PipelineStageFlags2 srcStageMask,
-		vk::PipelineStageFlags2 dstStageMask)
+	void Renderer::transitionImageLayout(vk::Image image, vk::ImageLayout oldLayout, vk::ImageLayout newLayout, vk::AccessFlags2 srcAccessMask,
+										 vk::AccessFlags2 dstAccessMask, vk::PipelineStageFlags2 srcStageMask, vk::PipelineStageFlags2 dstStageMask, vk::ImageAspectFlags image_aspect_flags)
 	{
 		vk::ImageMemoryBarrier2 barrier = {
 			.srcStageMask = srcStageMask,
@@ -63,48 +58,69 @@ namespace Core {
 			.newLayout = newLayout,
 			.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
 			.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
-			.image = swapchain.getImages()[imageIndex],
+			.image = image,
 			.subresourceRange = {
-				.aspectMask = vk::ImageAspectFlagBits::eColor,
+				.aspectMask = image_aspect_flags,
 				.baseMipLevel = 0,
 				.levelCount = 1,
 				.baseArrayLayer = 0,
-				.layerCount = 1 } };
+				.layerCount = 1}};
 		vk::DependencyInfo dependencyInfo = {
 			.dependencyFlags = {},
 			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &barrier };
+			.pImageMemoryBarriers = &barrier};
 		commandBuffers[frameIndex].pipelineBarrier2(dependencyInfo);
 	}
 
 	void Renderer::recordCommandBuffer(u32 imageIndex)
 	{
-		auto& cmd = commandBuffers[frameIndex];
+		auto &cmd = commandBuffers[frameIndex];
 		const vk::Extent2D extent = swapchain.getExtent();
 
 		cmd.begin({});
 
 		transitionImageLayout(
-			imageIndex,
+			swapchain.getImages()[imageIndex],
 			vk::ImageLayout::eUndefined,
 			vk::ImageLayout::eColorAttachmentOptimal,
-			{},                                                        
-			vk::AccessFlagBits2::eColorAttachmentWrite,                
-			vk::PipelineStageFlagBits2::eColorAttachmentOutput,        
-			vk::PipelineStageFlagBits2::eColorAttachmentOutput);       
+			{},
+			vk::AccessFlagBits2::eColorAttachmentWrite,
+			vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+			vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+			vk::ImageAspectFlagBits::eColor);
 
+		transitionImageLayout(
+			swapchain.getDepthImage(),
+			vk::ImageLayout::eUndefined,
+			vk::ImageLayout::eDepthAttachmentOptimal,
+			vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+			vk::AccessFlagBits2::eDepthStencilAttachmentWrite,
+			vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+			vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
+			vk::ImageAspectFlagBits::eDepth);
 		vk::ClearValue clearColor = vk::ClearColorValue(0.0f, 0.0f, 0.0f, 1.0f);
+		vk::ClearValue clearDepth = vk::ClearDepthStencilValue(1.0f, 0);
+
 		vk::RenderingAttachmentInfo attachmentInfo = {
-			.imageView = *swapchain.getImageViews()[imageIndex],
+			.imageView = swapchain.getImageViews()[imageIndex],
 			.imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
 			.loadOp = vk::AttachmentLoadOp::eClear,
 			.storeOp = vk::AttachmentStoreOp::eStore,
-			.clearValue = clearColor };
+			.clearValue = clearColor};
+
+		vk::RenderingAttachmentInfo depthAttachmentInfo = {
+			.imageView = swapchain.getDepthImageView(),
+			.imageLayout = vk::ImageLayout::eDepthAttachmentOptimal,
+			.loadOp = vk::AttachmentLoadOp::eClear,
+			.storeOp = vk::AttachmentStoreOp::eDontCare,
+			.clearValue = clearDepth};
+
 		vk::RenderingInfo renderingInfo = {
-			.renderArea = { .offset = { 0, 0 }, .extent = extent },
+			.renderArea = {.offset = {0, 0}, .extent = extent},
 			.layerCount = 1,
 			.colorAttachmentCount = 1,
-			.pColorAttachments = &attachmentInfo };
+			.pColorAttachments = &attachmentInfo,
+			.pDepthAttachment = &depthAttachmentInfo};
 
 		cmd.beginRendering(renderingInfo);
 		cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, *pipeline.getPipeline());
@@ -113,29 +129,31 @@ namespace Core {
 		cmd.setViewport(0, vk::Viewport(0.0f, static_cast<float>(swapchain.getExtent().height), static_cast<float>(swapchain.getExtent().width), -static_cast<float>(swapchain.getExtent().height), 0.0f, 1.0f));
 		cmd.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), extent));
 
-		cmd.bindVertexBuffers(0, *vertexBuffer.getBuffer(), vk::DeviceSize{ 0 });
-		cmd.bindIndexBuffer(*indexBuffer.getBuffer(), 0, vk::IndexType::eUint16);   // must match the index type (u16)
+		cmd.bindVertexBuffers(0, *vertexBuffer.getBuffer(), vk::DeviceSize{0});
+		cmd.bindIndexBuffer(*indexBuffer.getBuffer(), 0, vk::IndexType::eUint16); // must match the index type (u16)
 		cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *pipeline.getLayout(), 0,
-			*descriptors.getDescriptorSet(frameIndex), nullptr);
+							   *descriptors.getDescriptorSet(frameIndex), nullptr);
 		cmd.drawIndexed(indexCount, 1, 0, 0, 0);
 		cmd.endRendering();
 
 		// After rendering: transition to present
 		transitionImageLayout(
-			imageIndex,
+			swapchain.getImages()[imageIndex],
 			vk::ImageLayout::eColorAttachmentOptimal,
 			vk::ImageLayout::ePresentSrcKHR,
-			vk::AccessFlagBits2::eColorAttachmentWrite,                // srcAccessMask
-			{},                                                        // dstAccessMask
-			vk::PipelineStageFlagBits2::eColorAttachmentOutput,        // srcStage
-			vk::PipelineStageFlagBits2::eBottomOfPipe);                // dstStage
+			vk::AccessFlagBits2::eColorAttachmentWrite,			// srcAccessMask
+			{},													// dstAccessMask
+			vk::PipelineStageFlagBits2::eColorAttachmentOutput, // srcStage
+			vk::PipelineStageFlagBits2::eBottomOfPipe,
+			vk::ImageAspectFlagBits::eColor); // dstStage
 
 		cmd.end();
 	}
 
-	void Renderer::drawFrame() {
-		auto& dev = device.getDevice();
-		auto& queue = device.getGraphicsQueue();
+	void Renderer::drawFrame()
+	{
+		auto &dev = device.getDevice();
+		auto &queue = device.getGraphicsQueue();
 
 		auto fenceResult = dev.waitForFences(*inFlightFences[frameIndex], vk::True, UINT64_MAX);
 		if (fenceResult != vk::Result::eSuccess)
@@ -165,20 +183,20 @@ namespace Core {
 		recordCommandBuffer(imageIndex);
 
 		vk::PipelineStageFlags waitDestinationStageMask(vk::PipelineStageFlagBits::eColorAttachmentOutput);
-		const vk::SubmitInfo submitInfo{ .waitSemaphoreCount = 1,
-										 .pWaitSemaphores = &*presentCompleteSemaphores[frameIndex],
-										 .pWaitDstStageMask = &waitDestinationStageMask,
-										 .commandBufferCount = 1,
-										 .pCommandBuffers = &*commandBuffers[frameIndex],
-										 .signalSemaphoreCount = 1,
-										 .pSignalSemaphores = &*swapchain.getRenderFinishedSemaphore(imageIndex) };
+		const vk::SubmitInfo submitInfo{.waitSemaphoreCount = 1,
+										.pWaitSemaphores = &*presentCompleteSemaphores[frameIndex],
+										.pWaitDstStageMask = &waitDestinationStageMask,
+										.commandBufferCount = 1,
+										.pCommandBuffers = &*commandBuffers[frameIndex],
+										.signalSemaphoreCount = 1,
+										.pSignalSemaphores = &*swapchain.getRenderFinishedSemaphore(imageIndex)};
 		queue.submit(submitInfo, *inFlightFences[frameIndex]);
 
-		const vk::PresentInfoKHR presentInfoKHR{ .waitSemaphoreCount = 1,
-												 .pWaitSemaphores = &*swapchain.getRenderFinishedSemaphore(imageIndex),
-												 .swapchainCount = 1,
-												 .pSwapchains = &*swapchain.getHandle(),
-												 .pImageIndices = &imageIndex };
+		const vk::PresentInfoKHR presentInfoKHR{.waitSemaphoreCount = 1,
+												.pWaitSemaphores = &*swapchain.getRenderFinishedSemaphore(imageIndex),
+												.swapchainCount = 1,
+												.pSwapchains = &*swapchain.getHandle(),
+												.pImageIndices = &imageIndex};
 		result = queue.presentKHR(presentInfoKHR);
 
 		// Due to VULKAN_HPP_HANDLE_ERROR_OUT_OF_DATE_AS_SUCCESS being defined, eErrorOutOfDateKHR can be checked as a result

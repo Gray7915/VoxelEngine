@@ -9,22 +9,24 @@
 
 #include <vector>
 
-namespace Core {
+namespace Core
+{
 
 	// Owns the per-FRAME-IN-FLIGHT objects (command buffers, present-complete semaphores, fences)
 	// and drives drawing. Per-IMAGE render-finished semaphores live in Swapchain.
-	class Renderer {
+	class Renderer
+	{
 	public:
 		static constexpr u32 MAX_FRAMES_IN_FLIGHT = 2;
 
-		Renderer(Device& device, Window& window, Swapchain& swapchain, Pipeline& pipeline, Descriptors& descriptors,
-			const Buffer& vertexBuffer, const Buffer& indexBuffer, u32 indexCount);
+		Renderer(Device &device, Window &window, Swapchain &swapchain, Pipeline &pipeline, Descriptors &descriptors,
+				 const Buffer &vertexBuffer, const Buffer &indexBuffer, u32 indexCount);
 		~Renderer() = default;
 
-		Renderer(const Renderer&) = delete;
-		Renderer& operator=(const Renderer&) = delete;
-		Renderer(Renderer&&) = delete;
-		Renderer& operator=(Renderer&&) = delete;
+		Renderer(const Renderer &) = delete;
+		Renderer &operator=(const Renderer &) = delete;
+		Renderer(Renderer &&) = delete;
+		Renderer &operator=(Renderer &&) = delete;
 
 		void drawFrame();
 
@@ -34,24 +36,25 @@ namespace Core {
 
 		void recordCommandBuffer(u32 imageIndex);
 		void transitionImageLayout(
-			u32                     imageIndex,
-			vk::ImageLayout         oldLayout,
-			vk::ImageLayout         newLayout,
-			vk::AccessFlags2        srcAccessMask,
-			vk::AccessFlags2        dstAccessMask,
+			vk::Image image,
+			vk::ImageLayout oldLayout,
+			vk::ImageLayout newLayout,
+			vk::AccessFlags2 srcAccessMask,
+			vk::AccessFlags2 dstAccessMask,
 			vk::PipelineStageFlags2 srcStageMask,
-			vk::PipelineStageFlags2 dstStageMask);
+			vk::PipelineStageFlags2 dstStageMask,
+			vk::ImageAspectFlags image_aspect_flags);
 		void updateUniformBuffer(u32 currentFrame);
 		void recreateSwapchain();
 
 		// References to other engine components (declaration order = constructor init order)
-		Device& device;
-		Window& window;
-		Swapchain& swapchain;
-		Pipeline& pipeline;
-		Descriptors& descriptors;
-		const Buffer& vertexBuffer;
-		const Buffer& indexBuffer;
+		Device &device;
+		Window &window;
+		Swapchain &swapchain;
+		Pipeline &pipeline;
+		Descriptors &descriptors;
+		const Buffer &vertexBuffer;
+		const Buffer &indexBuffer;
 		u32 indexCount;
 
 		// Per frame in flight

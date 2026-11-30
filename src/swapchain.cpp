@@ -4,18 +4,21 @@
 #include <cassert>
 #include <limits>
 
-namespace Core {
+namespace Core
+{
 
-	Swapchain::Swapchain(Device& device, Window& window) :
-		device{ device }, window{ window } {
+	Swapchain::Swapchain(Device &device, Window &window) : device{device}, window{window}
+	{
 		createSwapchain();
 		createImageViews();
 		createRenderFinishedSemaphores();
+		createDepthResources();
 	}
 
-	void Swapchain::createSwapchain() {
-		auto& physicalDevice = device.getPhysicalDevice();
-		auto& surface = device.getSurface();
+	void Swapchain::createSwapchain()
+	{
+		auto &physicalDevice = device.getPhysicalDevice();
+		auto &surface = device.getSurface();
 
 		vk::SurfaceCapabilitiesKHR surfaceCapabilities = physicalDevice.getSurfaceCapabilitiesKHR(*surface);
 		extent = chooseExtent(surfaceCapabilities);
@@ -27,20 +30,20 @@ namespace Core {
 		std::vector<vk::PresentModeKHR> availablePresentModes = physicalDevice.getSurfacePresentModesKHR(*surface);
 		vk::PresentModeKHR presentMode = choosePresentMode(availablePresentModes);
 
-		vk::SwapchainCreateInfoKHR createInfo{ .surface = *surface,
-											   .minImageCount = minImageCount,
-											   .imageFormat = surfaceFormat.format,
-											   .imageColorSpace = surfaceFormat.colorSpace,
-											   .imageExtent = extent,
-											   .imageArrayLayers = 1,
-											   .imageUsage = vk::ImageUsageFlagBits::eColorAttachment,
-											   .imageSharingMode = vk::SharingMode::eExclusive,
-											   .preTransform = surfaceCapabilities.currentTransform,
-											   .compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque,
-											   .presentMode = presentMode,
-											   .clipped = vk::True,
-			// VK_NULL_HANDLE on first creation, the previous swapchain on recreate
-			.oldSwapchain = *swapchain };
+		vk::SwapchainCreateInfoKHR createInfo{.surface = *surface,
+											  .minImageCount = minImageCount,
+											  .imageFormat = surfaceFormat.format,
+											  .imageColorSpace = surfaceFormat.colorSpace,
+											  .imageExtent = extent,
+											  .imageArrayLayers = 1,
+											  .imageUsage = vk::ImageUsageFlagBits::eColorAttachment,
+											  .imageSharingMode = vk::SharingMode::eExclusive,
+											  .preTransform = surfaceCapabilities.currentTransform,
+											  .compositeAlpha = vk::CompositeAlphaFlagBitsKHR::eOpaque,
+											  .presentMode = presentMode,
+											  .clipped = vk::True,
+											  // VK_NULL_HANDLE on first creation, the previous swapchain on recreate
+											  .oldSwapchain = *swapchain};
 
 		// Build the new one first, then move it in; the old swapchain is destroyed by the assignment.
 		vk::raii::SwapchainKHR newSwapchain(device.getDevice(), createInfo);
@@ -52,20 +55,12 @@ namespace Core {
 	{
 		assert(imageViews.empty());
 
-		vk::ImageViewCreateInfo createInfo{ .viewType = vk::ImageViewType::e2D,
-											.format = surfaceFormat.format,
-											.components = { vk::ComponentSwizzle::eIdentity, vk::ComponentSwizzle::eIdentity,
-															vk::ComponentSwizzle::eIdentity, vk::ComponentSwizzle::eIdentity },
-											.subresourceRange = { .aspectMask = vk::ImageAspectFlagBits::eColor,
-																  .baseMipLevel = 0,
-																  .levelCount = 1,
-																  .baseArrayLayer = 0,
-																  .layerCount = 1 } };
 		imageViews.reserve(images.size());
-		for (auto& image : images)
+
+		for (auto &image : images)
 		{
-			createInfo.image = image;
-			imageViews.emplace_back(device.getDevice(), createInfo);
+			imageViews.emplace_back(
+				Image::createImageView(device, image, surfaceFormat.format, vk::ImageAspectFlagBits::eColor));
 		}
 	}
 
@@ -97,7 +92,8 @@ namespace Core {
 			glfwGetFramebufferSize to query the resolution of the window in pixel before matching it against the minimum and
 			maximum image extent.
 	*/
-	vk::Extent2D Swapchain::chooseExtent(vk::SurfaceCapabilitiesKHR const& capabilities) const {
+	vk::Extent2D Swapchain::chooseExtent(vk::SurfaceCapabilitiesKHR const &capabilities) const
+	{
 		// currentExtent is only set to the special "undefined" value described above
 		// when the window manager lets us choose the extent ourselves; any other value
 		// means the surface already dictates a fixed extent that we must use as-is.
@@ -110,11 +106,10 @@ namespace Core {
 
 		return {
 			std::clamp<u32>(static_cast<u32>(width), capabilities.minImageExtent.width, capabilities.maxImageExtent.width),
-			std::clamp<u32>(static_cast<u32>(height), capabilities.minImageExtent.height, capabilities.maxImageExtent.height)
-		};
+			std::clamp<u32>(static_cast<u32>(height), capabilities.minImageExtent.height, capabilities.maxImageExtent.height)};
 	}
 
-	u32 Swapchain::chooseMinImageCount(vk::SurfaceCapabilitiesKHR const& capabilities) const
+	u32 Swapchain::chooseMinImageCount(vk::SurfaceCapabilitiesKHR const &capabilities) const
 	{
 		u32 count = std::max(3u, capabilities.minImageCount);
 		// maxImageCount == 0 means "no upper limit"
@@ -135,21 +130,23 @@ namespace Core {
 		- vk::PresentModeKHR::eMailBox: Instead of blocking an application when a queue is full it simply replaces
 			images with newer images. This allows for rendering as many frames as possible without tearing.
 	*/
-	vk::PresentModeKHR Swapchain::choosePresentMode(std::vector<vk::PresentModeKHR> const& availablePresentModes) const
+	vk::PresentModeKHR Swapchain::choosePresentMode(std::vector<vk::PresentModeKHR> const &availablePresentModes) const
 	{
-		assert(std::ranges::any_of(availablePresentModes, [](auto presentMode) {
-			return presentMode == vk::PresentModeKHR::eFifo;
-			}));
+		assert(std::ranges::any_of(availablePresentModes, [](auto presentMode)
+								   { return presentMode == vk::PresentModeKHR::eFifo; }));
 		return std::ranges::any_of(availablePresentModes,
-			[](const vk::PresentModeKHR value) { return vk::PresentModeKHR::eMailbox == value; }) ?
-			vk::PresentModeKHR::eMailbox :
-			vk::PresentModeKHR::eFifo;
+								   [](const vk::PresentModeKHR value)
+								   { return vk::PresentModeKHR::eMailbox == value; })
+				   ? vk::PresentModeKHR::eMailbox
+				   : vk::PresentModeKHR::eFifo;
 	}
 
-	vk::SurfaceFormatKHR Swapchain::chooseSurfaceFormat(std::vector<vk::SurfaceFormatKHR> const& availableFormats) const {
+	vk::SurfaceFormatKHR Swapchain::chooseSurfaceFormat(std::vector<vk::SurfaceFormatKHR> const &availableFormats) const
+	{
 		const auto formatIt = std::ranges::find_if(
 			availableFormats,
-			[](const auto& format) {
+			[](const auto &format)
+			{
 				return format.format == vk::Format::eB8G8R8A8Srgb && format.colorSpace == vk::ColorSpaceKHR::eSrgbNonlinear;
 			});
 
@@ -164,17 +161,19 @@ namespace Core {
 		imageViews.clear();
 	}
 
-	bool Swapchain::recreate() {
-		GLFWwindow* glfwWindow = window.getGLFWwindow();
+	bool Swapchain::recreate()
+	{
+		GLFWwindow *glfwWindow = window.getGLFWwindow();
 
-		// Block while minimised (framebuffer size 0x0)
 		int width = 0, height = 0;
 		glfwGetFramebufferSize(glfwWindow, &width, &height);
-		while ((width == 0 || height == 0) && !glfwWindowShouldClose(glfwWindow)) {
+		while ((width == 0 || height == 0) && !glfwWindowShouldClose(glfwWindow))
+		{
 			glfwWaitEvents();
 			glfwGetFramebufferSize(glfwWindow, &width, &height);
 		}
-		if (glfwWindowShouldClose(glfwWindow)) {
+		if (glfwWindowShouldClose(glfwWindow))
+		{
 			return false;
 		}
 
@@ -184,7 +183,13 @@ namespace Core {
 		createSwapchain();
 		createImageViews();
 		createRenderFinishedSemaphores();
+		createDepthResources();
 		return true;
 	}
 
+	void Swapchain::createDepthResources()
+	{
+		vk::Format depthFormat = device.findDepthFormat();
+		depthImage = std::make_unique<Image>(device, extent.width, extent.height, depthFormat, vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::MemoryPropertyFlagBits::eDeviceLocal, vk::ImageAspectFlagBits::eDepth);
+	}
 }

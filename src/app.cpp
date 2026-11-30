@@ -2,53 +2,70 @@
 
 #include <string>
 #include <vector>
+#include <utility>
 
-// Set this from CMake, e.g. target_compile_definitions(app PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
 #ifndef SHADER_DIR
 #define SHADER_DIR "shaders"
 #endif
 
-namespace Core {
-
-	namespace {
+namespace Core
+{
+	namespace
+	{
 		const std::vector<Vertex> vertices = {
-			{ { -0.5f, -0.5f },{ 1.0f, 0.0f, 0.0f } },
-			{ { 0.5f, -0.5f },{ 0.0f, 1.0f, 0.0f } },
-			{ { 0.5f,  0.5f },{ 0.0f, 0.0f, 1.0f } },
-			{ { -0.5f,  0.5f },{ 1.0f, 1.0f, 1.0f } }
-		};
+			{{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
+			{{0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
+			{{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
+			{{-0.5f, 0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
 
-		const std::vector<u16> indices = {
-			0, 1, 2, 2, 3, 0
-		};
+			{{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
+			{{0.5f, -0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
+			{{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
+			{{-0.5f, 0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}};
+
+		const std::vector<uint16_t> indices = {
+			0, 1, 2, 2, 3, 0,
+			4, 5, 6, 6, 7, 4};
 	}
 
-	App::App() :
-		window(WIDTH, HEIGHT, "Vulkan"),
-		device(window),
-		swapchain(device, window),
-		descriptors(device, Renderer::MAX_FRAMES_IN_FLIGHT),
-		pipeline(device, swapchain.getFormat(), descriptors.getSetLayout(), std::string(SHADER_DIR) + "/slang.spv"),
-		vertexBuffer(Buffer::createVertexBuffer(device, vertices)),
-		indexBuffer(Buffer::createIndexBuffer(device, indices)),
-		renderer(device, window, swapchain, pipeline, descriptors,
-			vertexBuffer, indexBuffer, static_cast<u32>(indices.size())) {
+	App::App()
+		: window(WIDTH, HEIGHT, "Vulkan"),
+		  device(window)
+	{
 	}
 
-	App::~App() {
-		// Make sure the GPU is finished with everything before the members below are destroyed.
-		try {
+	App::~App()
+	{
+		try
+		{
 			device.getDevice().waitIdle();
 		}
-		catch (...) {
-			// never throw from a destructor
+		catch (...)
+		{
 		}
 	}
 
-	void App::run() {
-		while (!glfwWindowShouldClose(window.getGLFWwindow())) {
+	void App::run()
+	{
+		lve::TextureAtlas::Get().createAtlas();
+
+		swapchain = std::make_unique<Swapchain>(device, window);
+		texture = std::make_unique<Texture>(device, "C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures/652234-statue-1275469.jpg");
+		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);
+
+		pipeline = std::make_unique<Pipeline>(device, swapchain->getFormat(), descriptors->getSetLayout(), std::string(SHADER_DIR) + "/slang.spv");
+
+		vertexBuffer = std::make_unique<Buffer>(Buffer::createVertexBuffer(device, vertices));
+
+		indexBuffer = std::make_unique<Buffer>(Buffer::createIndexBuffer(device, indices));
+
+		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(indices.size()));
+
+		// Main loop.
+		while (!glfwWindowShouldClose(window.getGLFWwindow()))
+		{
 			glfwPollEvents();
-			renderer.drawFrame();
+			renderer->drawFrame();
 		}
 	}
 }

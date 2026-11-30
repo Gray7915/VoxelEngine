@@ -1,40 +1,41 @@
 #pragma once
 
 #include "device.hpp"
+#include "swapchain.hpp"
 
 #include <string>
 #include <vector>
 
-namespace Core {
+namespace Core
+{
 
 	// Owns the graphics pipeline and its layout.
 	// Depends only on the colour format (dynamic rendering) and the descriptor set layout,
 	// so it does NOT need to be recreated when the swapchain is resized.
-	class Pipeline {
+	class Pipeline
+	{
 	public:
-		Pipeline(Device& device,
-			vk::Format colorFormat,
-			vk::DescriptorSetLayout descriptorSetLayout,
-			const std::string& shaderPath);
+		Pipeline(Device &device, vk::Format colorFormat, vk::DescriptorSetLayout descriptorSetLayout, const std::string &shaderPath);
 		~Pipeline() = default;
 
-		Pipeline(const Pipeline&) = delete;
-		Pipeline& operator=(const Pipeline&) = delete;
-		Pipeline(Pipeline&&) = delete;
-		Pipeline& operator=(Pipeline&&) = delete;
+		Pipeline(const Pipeline &) = delete;
+		Pipeline &operator=(const Pipeline &) = delete;
+		Pipeline(Pipeline &&) = delete;
+		Pipeline &operator=(Pipeline &&) = delete;
 
-		[[nodiscard]] vk::raii::Pipeline& getPipeline() { return graphicsPipeline; }
-		[[nodiscard]] vk::raii::PipelineLayout& getLayout() { return pipelineLayout; }
+		vk::raii::Pipeline &getPipeline() { return graphicsPipeline; }
+		vk::raii::PipelineLayout &getLayout() { return pipelineLayout; }
 
 	private:
 		void createGraphicsPipeline(vk::Format colorFormat,
-			vk::DescriptorSetLayout descriptorSetLayout,
-			const std::string& shaderPath);
+									vk::DescriptorSetLayout descriptorSetLayout,
+									const std::string &shaderPath);
 
-		[[nodiscard]] vk::raii::ShaderModule createShaderModule(const std::vector<char>& code) const;
-		[[nodiscard]] static std::vector<char> readFile(const std::string& filename);
+		vk::raii::ShaderModule createShaderModule(const std::vector<char> &code) const;
+		static std::vector<char> readFile(const std::string &filename);
 
-		Device& device;
+		Device &device;
+		Swapchain &swapchain;
 
 		vk::raii::PipelineLayout pipelineLayout = nullptr;
 		vk::raii::Pipeline graphicsPipeline = nullptr;

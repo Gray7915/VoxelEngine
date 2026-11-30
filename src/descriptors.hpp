@@ -2,19 +2,25 @@
 
 #include "device.hpp"
 #include "buffer.hpp"
-#include "utils/vertex.hpp"   
+#include "texture.hpp"
+#include "utils/vertex.hpp"   // UniformBufferObject
 
 #include <vector>
 
 namespace Core {
 
-	// Owns everything for the per-frame uniform data:
-	//   - the descriptor set layout (binding 0 = UBO, vertex stage)
+	// Owns everything for the per-frame shader resources:
+	//   - the descriptor set layout:
+	//        binding 0 = uniform buffer          (vertex stage)
+	//        binding 1 = combined image sampler  (fragment stage)
 	//   - one persistently-mapped uniform Buffer per frame in flight
-	//   - the descriptor pool and one descriptor set per frame in flight (already pointing at those buffers)
+	//   - the descriptor pool and one descriptor set per frame in flight
+	//     (each already pointing at its uniform buffer and at the texture)
+	//
+	// The Texture is NOT owned: it must outlive this object (declare it before Descriptors in App).
 	class Descriptors {
 	public:
-		Descriptors(Device& device, u32 framesInFlight);
+		Descriptors(Device& device, u32 framesInFlight, const Texture& texture);
 		~Descriptors() = default;
 
 		Descriptors(const Descriptors&) = delete;
@@ -32,7 +38,7 @@ namespace Core {
 		void createSetLayout();
 		void createUniformBuffers();
 		void createPool();
-		void createSets();
+		void createSets(const Texture& texture);
 
 		Device& device;
 		u32 framesInFlight;
