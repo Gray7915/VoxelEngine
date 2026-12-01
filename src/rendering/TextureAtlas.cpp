@@ -22,7 +22,7 @@ namespace Core
         int currentY = 0;
         int rowHeight = 0;
         
-        for (const auto &entry : std::filesystem::directory_iterator("C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures"))
+        for (const auto &entry : std::filesystem::directory_iterator("Textures"))
         {
             if (entry.path().extension() == ".png")
             {

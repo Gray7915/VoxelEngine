@@ -1,3 +1,5 @@
+#pragma once
+
 #include "utils/types.hpp"
 #include "world/VoxelData.hpp"
 #include "world/NeighborVoxelInfo.hpp"

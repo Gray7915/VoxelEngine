@@ -43,7 +43,7 @@ namespace Core
 		area = std::make_unique<World::Area>(device);
 		
 		swapchain = std::make_unique<Swapchain>(device, window);
-		texture = std::make_unique<Texture>(device, "C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures/viking_room.png");
+		texture = std::make_unique<Texture>(device, "Textures/viking_room.png");
 		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);
 
 		pipeline = std::make_unique<Pipeline>(device, swapchain->getFormat(), descriptors->getSetLayout(), std::string(SHADER_DIR) + "/slang.spv");

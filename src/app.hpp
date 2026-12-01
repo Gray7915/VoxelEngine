@@ -10,6 +10,7 @@
 #include "./rendering/Texture.hpp"
 #include "./rendering/TextureAtlas.hpp"
 
+#include "world/Area.hpp"
 #include <memory>
 
 namespace Core

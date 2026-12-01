@@ -87,13 +87,13 @@ namespace lve
                 }
             }
 
-            block.renderType = parseRenderType(Jblock["renderType"]);
+            //block.renderType = parseRenderType(Jblock["renderType"]);
 
             if (Jblock.contains("behaviour"))
             {
                 auto &b = Jblock["behaviour"];
 
-                block.behaviour.behaviourType = parseBehaviourType(b["type"]);
+                //block.behaviour.behaviourType = parseBehaviourType(b["type"]);
                 /*
                              block.behaviour.bitOffset = b["bitOffset"];
                              block.behaviour.bitMask = b["bitMask"];
