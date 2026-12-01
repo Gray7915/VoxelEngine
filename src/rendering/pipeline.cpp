@@ -68,8 +68,7 @@ namespace Core
 															.depthBiasEnable = vk::False,
 															.lineWidth = 1.0f};
 
-		vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = vk::SampleCountFlagBits::e1, .sampleShadingEnable = vk::False};
-
+		vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = device.getMaxUsableSampleCount()};
 		vk::PipelineColorBlendAttachmentState colorBlendAttachment{
 			.blendEnable = vk::False,
 			.colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG | vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA};
@@ -99,7 +98,7 @@ namespace Core
 			 .pViewportState = &viewportState,
 			 .pRasterizationState = &rasterizer,
 			 .pMultisampleState = &multisampling,
-			 .pDepthStencilState  = &depthStencil,
+			 .pDepthStencilState = &depthStencil,
 			 .pColorBlendState = &colorBlending,
 			 .pDynamicState = &dynamicState,
 			 .layout = *pipelineLayout,

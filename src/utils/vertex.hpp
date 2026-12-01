@@ -1,6 +1,6 @@
 #pragma once
 
-#include "device.hpp" // brings in vulkan_raii.hpp (with the OUT_OF_DATE define) and u32 types
+#include "../rendering/device.hpp" // brings in vulkan_raii.hpp (with the OUT_OF_DATE define) and u32 types
 
 #include <array>
 #include <cstddef>

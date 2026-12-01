@@ -47,7 +47,8 @@ namespace Core
 	}
 
 	void Renderer::transitionImageLayout(vk::Image image, vk::ImageLayout oldLayout, vk::ImageLayout newLayout, vk::AccessFlags2 srcAccessMask,
-										 vk::AccessFlags2 dstAccessMask, vk::PipelineStageFlags2 srcStageMask, vk::PipelineStageFlags2 dstStageMask, vk::ImageAspectFlags image_aspect_flags)
+										 vk::AccessFlags2 dstAccessMask, vk::PipelineStageFlags2 srcStageMask,
+										 vk::PipelineStageFlags2 dstStageMask, vk::ImageAspectFlags image_aspect_flags)
 	{
 		vk::ImageMemoryBarrier2 barrier = {
 			.srcStageMask = srcStageMask,
@@ -65,10 +66,7 @@ namespace Core
 				.levelCount = 1,
 				.baseArrayLayer = 0,
 				.layerCount = 1}};
-		vk::DependencyInfo dependencyInfo = {
-			.dependencyFlags = {},
-			.imageMemoryBarrierCount = 1,
-			.pImageMemoryBarriers = &barrier};
+		vk::DependencyInfo dependencyInfo = {.dependencyFlags = {}, .imageMemoryBarrierCount = 1, .pImageMemoryBarriers = &barrier};
 		commandBuffers[frameIndex].pipelineBarrier2(dependencyInfo);
 	}
 
@@ -98,12 +96,33 @@ namespace Core
 			vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
 			vk::PipelineStageFlagBits2::eEarlyFragmentTests | vk::PipelineStageFlagBits2::eLateFragmentTests,
 			vk::ImageAspectFlagBits::eDepth);
+
+		transitionImageLayout(
+			swapchain.getColorImage(),
+			vk::ImageLayout::eUndefined,
+			vk::ImageLayout::eColorAttachmentOptimal,
+			vk::AccessFlagBits2::eColorAttachmentWrite,
+			vk::AccessFlagBits2::eColorAttachmentWrite,
+			vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+			vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+			vk::ImageAspectFlagBits::eColor);
+
 		vk::ClearValue clearColor = vk::ClearColorValue(0.0f, 0.0f, 0.0f, 1.0f);
 		vk::ClearValue clearDepth = vk::ClearDepthStencilValue(1.0f, 0);
 
 		vk::RenderingAttachmentInfo attachmentInfo = {
 			.imageView = swapchain.getImageViews()[imageIndex],
 			.imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+			.loadOp = vk::AttachmentLoadOp::eClear,
+			.storeOp = vk::AttachmentStoreOp::eStore,
+			.clearValue = clearColor};
+
+		vk::RenderingAttachmentInfo colorAttachment = {
+			.imageView = swapchain.getColorImageView(),
+			.imageLayout = vk::ImageLayout::eColorAttachmentOptimal,
+			.resolveMode = vk::ResolveModeFlagBits::eAverage,
+			.resolveImageView = swapchain.getImageViews()[imageIndex],
+			.resolveImageLayout = vk::ImageLayout::eColorAttachmentOptimal,
 			.loadOp = vk::AttachmentLoadOp::eClear,
 			.storeOp = vk::AttachmentStoreOp::eStore,
 			.clearValue = clearColor};
@@ -119,7 +138,7 @@ namespace Core
 			.renderArea = {.offset = {0, 0}, .extent = extent},
 			.layerCount = 1,
 			.colorAttachmentCount = 1,
-			.pColorAttachments = &attachmentInfo,
+			.pColorAttachments = &colorAttachment,
 			.pDepthAttachment = &depthAttachmentInfo};
 
 		cmd.beginRendering(renderingInfo);
@@ -130,7 +149,7 @@ namespace Core
 		cmd.setScissor(0, vk::Rect2D(vk::Offset2D(0, 0), extent));
 
 		cmd.bindVertexBuffers(0, *vertexBuffer.getBuffer(), vk::DeviceSize{0});
-		cmd.bindIndexBuffer(*indexBuffer.getBuffer(), 0, vk::IndexType::eUint16); // must match the index type (u16)
+		cmd.bindIndexBuffer(*indexBuffer.getBuffer(), 0, vk::IndexType::eUint32); // must match the index type (u16)
 		cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, *pipeline.getLayout(), 0,
 							   *descriptors.getDescriptorSet(frameIndex), nullptr);
 		cmd.drawIndexed(indexCount, 1, 0, 0, 0);

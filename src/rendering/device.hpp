@@ -37,6 +37,7 @@ namespace Core
 
         vk::Format findSupportedFormat(const std::vector<vk::Format> &candidates, vk::ImageTiling tiling, vk::FormatFeatureFlags features) const;
         vk::Format findDepthFormat() const;
+        vk::SampleCountFlagBits getMaxUsableSampleCount();
 
     private:
         void createInstance();
@@ -68,6 +69,7 @@ namespace Core
         vk::raii::Device device = nullptr;
         vk::raii::Queue queue = nullptr;
         vk::raii::CommandPool commandPool = nullptr;
+        vk::SampleCountFlagBits msaaSamples = vk::SampleCountFlagBits::e1;
 
         const std::vector<const char *> validationLayers = {"VK_LAYER_KHRONOS_validation"};
         const std::vector<const char *> requiredDeviceExtension = {VK_KHR_SWAPCHAIN_EXTENSION_NAME};

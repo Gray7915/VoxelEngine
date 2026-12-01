@@ -43,11 +43,22 @@ namespace Core
 			return depthImage.get()->getHandle();
 		}
 
+		vk::ImageView getColorImageView() const
+		{
+			return static_cast<vk::ImageView>(*colorImage->getImageView());
+		}
+
+		vk::Image getColorImage() const
+		{
+			return colorImage.get()->getHandle();
+		}
+
 	private:
 		void createSwapchain();
 		void createImageViews();
 		void createRenderFinishedSemaphores();
 		void createDepthResources();
+		void createColorResources();
 		void cleanup();
 
 		vk::SurfaceFormatKHR chooseSurfaceFormat(const std::vector<vk::SurfaceFormatKHR> &available) const;
@@ -64,6 +75,7 @@ namespace Core
 		std::vector<vk::raii::Semaphore> renderFinishedSemaphores;
 
 		std::unique_ptr<Image> depthImage;
+		std::unique_ptr<Image> colorImage;
 
 		vk::SurfaceFormatKHR surfaceFormat{};
 		vk::Extent2D extent{};

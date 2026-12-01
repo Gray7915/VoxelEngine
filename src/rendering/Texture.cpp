@@ -38,10 +38,11 @@ namespace Core
             width,
             height,
             format,
-            vk::ImageUsageFlagBits::eTransferDst |
-                vk::ImageUsageFlagBits::eSampled,
+            vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled,
             vk::MemoryPropertyFlagBits::eDeviceLocal,
-            vk::ImageAspectFlagBits::eColor);
+            vk::ImageAspectFlagBits::eColor,
+            vk::ImageTiling::eOptimal,
+            vk::SampleCountFlagBits::e1);
         uploadPixels(pixels);
         createSampler();
     }

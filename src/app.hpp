@@ -1,14 +1,14 @@
 #pragma once
 
-#include "window.hpp"
-#include "device.hpp"
-#include "swapchain.hpp"
-#include "descriptors.hpp"
-#include "pipeline.hpp"
-#include "buffer.hpp"
-#include "renderer.hpp"
-#include "Texture.hpp"
-#include "TextureAtlas.hpp"
+#include "./rendering/window.hpp"
+#include "./rendering/device.hpp"
+#include "./rendering/swapchain.hpp"
+#include "./rendering/descriptors.hpp"
+#include "./rendering/pipeline.hpp"
+#include "./rendering/buffer.hpp"
+#include "./rendering/renderer.hpp"
+#include "./rendering/Texture.hpp"
+#include "./rendering/TextureAtlas.hpp"
 
 #include <memory>
 
@@ -23,8 +23,8 @@ namespace Core
         App();
         ~App();
 
-        App(const App&) = delete;
-        App& operator=(const App&) = delete;
+        App(const App &) = delete;
+        App &operator=(const App &) = delete;
 
         void run();
 

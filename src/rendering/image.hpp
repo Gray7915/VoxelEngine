@@ -16,7 +16,8 @@ namespace Core
 			vk::ImageUsageFlags usage,
 			vk::MemoryPropertyFlags properties,
 			vk::ImageAspectFlags aspectFlags,
-			vk::ImageTiling tiling = vk::ImageTiling::eOptimal);
+			vk::ImageTiling tiling = vk::ImageTiling::eOptimal,
+			vk::SampleCountFlagBits numSamples = vk::SampleCountFlagBits::e1);
 
 		~Image() = default;
 
@@ -67,6 +68,9 @@ namespace Core
 		vk::raii::DeviceMemory memory = nullptr;
 		vk::raii::Image image = nullptr;
 		vk::raii::ImageView imageView = nullptr;
+
+		u32 mipLevels = 0;
+		vk::SampleCountFlagBits numSamples;
 	};
 
 }

@@ -12,6 +12,7 @@ namespace Core
 		createSwapchain();
 		createImageViews();
 		createRenderFinishedSemaphores();
+		createColorResources();
 		createDepthResources();
 	}
 
@@ -190,6 +191,14 @@ namespace Core
 	void Swapchain::createDepthResources()
 	{
 		vk::Format depthFormat = device.findDepthFormat();
-		depthImage = std::make_unique<Image>(device, extent.width, extent.height, depthFormat, vk::ImageUsageFlagBits::eDepthStencilAttachment, vk::MemoryPropertyFlagBits::eDeviceLocal, vk::ImageAspectFlagBits::eDepth);
+		depthImage = std::make_unique<Image>(device, extent.width, extent.height, depthFormat, vk::ImageUsageFlagBits::eDepthStencilAttachment,
+											 vk::MemoryPropertyFlagBits::eDeviceLocal, vk::ImageAspectFlagBits::eDepth, vk::ImageTiling::eOptimal, device.getMaxUsableSampleCount());
+	}
+
+	void Swapchain::createColorResources()
+	{
+		colorImage = std::make_unique<Image>(device, extent.width, extent.height, surfaceFormat.format, vk::ImageUsageFlagBits::eTransientAttachment | vk::ImageUsageFlagBits::eColorAttachment,
+											 vk::MemoryPropertyFlagBits::eDeviceLocal, vk::ImageAspectFlagBits::eColor, vk::ImageTiling::eOptimal, device.getMaxUsableSampleCount());
+		colorImage.get()->createImageView(device, colorImage->getHandle(), surfaceFormat.format, vk::ImageAspectFlagBits::eColor);
 	}
 }

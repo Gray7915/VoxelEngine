@@ -8,10 +8,6 @@
 
 namespace Core
 {
-
-	// Owns the graphics pipeline and its layout.
-	// Depends only on the colour format (dynamic rendering) and the descriptor set layout,
-	// so it does NOT need to be recreated when the swapchain is resized.
 	class Pipeline
 	{
 	public:

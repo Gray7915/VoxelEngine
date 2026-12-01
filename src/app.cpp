@@ -3,30 +3,19 @@
 #include <string>
 #include <vector>
 #include <utility>
-
+#include "utils/modelLoader.hpp"
 #ifndef SHADER_DIR
 #define SHADER_DIR "shaders"
 #endif
 
 namespace Core
 {
-	namespace
-	{
-		const std::vector<Vertex> vertices = {
-			{{-0.5f, -0.5f, 0.0f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-			{{0.5f, -0.5f, 0.0f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-			{{0.5f, 0.5f, 0.0f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-			{{-0.5f, 0.5f, 0.0f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}},
 
-			{{-0.5f, -0.5f, -0.5f}, {1.0f, 0.0f, 0.0f}, {0.0f, 0.0f}},
-			{{0.5f, -0.5f, -0.5f}, {0.0f, 1.0f, 0.0f}, {1.0f, 0.0f}},
-			{{0.5f, 0.5f, -0.5f}, {0.0f, 0.0f, 1.0f}, {1.0f, 1.0f}},
-			{{-0.5f, 0.5f, -0.5f}, {1.0f, 1.0f, 1.0f}, {0.0f, 1.0f}}};
+	std::vector<Vertex> vertices;
 
-		const std::vector<uint16_t> indices = {
-			0, 1, 2, 2, 3, 0,
-			4, 5, 6, 6, 7, 4};
-	}
+	std::vector<u32> indices;
+
+	const std::string MODEL_PATH = "models/viking_room.obj";
 
 	App::App()
 		: window(WIDTH, HEIGHT, "Vulkan"),
@@ -48,9 +37,9 @@ namespace Core
 	void App::run()
 	{
 		lve::TextureAtlas::Get().createAtlas();
-
+		ModelLoader::loadModel(MODEL_PATH, vertices, indices);
 		swapchain = std::make_unique<Swapchain>(device, window);
-		texture = std::make_unique<Texture>(device, "C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures/652234-statue-1275469.jpg");
+		texture = std::make_unique<Texture>(device, "C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures/viking_room.png");
 		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);
 
 		pipeline = std::make_unique<Pipeline>(device, swapchain->getFormat(), descriptors->getSetLayout(), std::string(SHADER_DIR) + "/slang.spv");

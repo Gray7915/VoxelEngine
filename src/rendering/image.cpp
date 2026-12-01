@@ -12,13 +12,14 @@ namespace Core
 		vk::ImageUsageFlags usage,
 		vk::MemoryPropertyFlags properties,
 		vk::ImageAspectFlags aspectFlags,
-		vk::ImageTiling tiling)
+		vk::ImageTiling tiling,
+		vk::SampleCountFlagBits numSamples)
 		: device{device},
 		  format{format},
 		  width{width},
-		  height{height}
+		  height{height},
+		  numSamples{numSamples}
 	{
-
 		createImage(usage, properties, tiling);
 		createImageView(aspectFlags);
 	}
@@ -33,7 +34,7 @@ namespace Core
 			.extent = {width, height, 1},
 			.mipLevels = 1,
 			.arrayLayers = 1,
-			.samples = vk::SampleCountFlagBits::e1,
+			.samples = numSamples,
 			.tiling = tiling,
 			.usage = usage,
 			.sharingMode = vk::SharingMode::eExclusive,
