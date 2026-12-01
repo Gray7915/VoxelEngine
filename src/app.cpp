@@ -8,6 +8,8 @@
 #define SHADER_DIR "shaders"
 #endif
 
+#include "world/Area.hpp"
+
 namespace Core
 {
 
@@ -36,8 +38,10 @@ namespace Core
 
 	void App::run()
 	{
-		lve::TextureAtlas::Get().createAtlas();
+		Core::TextureAtlas::Get().createAtlas();
 		ModelLoader::loadModel(MODEL_PATH, vertices, indices);
+		area = std::make_unique<World::Area>(device);
+		
 		swapchain = std::make_unique<Swapchain>(device, window);
 		texture = std::make_unique<Texture>(device, "C:/Users/Patrick/Documents/GitHub/VoxelEngine/Textures/viking_room.png");
 		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);

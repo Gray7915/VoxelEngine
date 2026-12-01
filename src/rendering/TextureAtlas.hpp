@@ -4,7 +4,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace lve
+namespace Core
 {
     struct LoadedTexture
     {

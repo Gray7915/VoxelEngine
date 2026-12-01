@@ -43,5 +43,6 @@ namespace Core
         std::unique_ptr<Buffer> indexBuffer;
 
         std::unique_ptr<Renderer> renderer;
+        std::unique_ptr<World::Area> area;
     };
 }

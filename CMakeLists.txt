@@ -23,6 +23,7 @@ add_executable(VulkanEngine
 target_include_directories(VulkanEngine PRIVATE
      ${PROJECT_SOURCE_DIR}/src
      ${PROJECT_SOURCE_DIR}/external
+     ${PROJECT_SOURCE_DIR}/external/nlohmann
 )
 
 # Link libraries

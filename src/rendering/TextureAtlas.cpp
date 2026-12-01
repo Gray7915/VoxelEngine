@@ -5,7 +5,7 @@
 #include <stb_image.h>
 #include <cstring>
 
-namespace lve
+namespace Core
 {
     TextureAtlas::~TextureAtlas()
     {
