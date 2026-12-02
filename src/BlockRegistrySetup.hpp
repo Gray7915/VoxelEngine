@@ -3,7 +3,7 @@
 #include "World/Blocks/Block.hpp"
 #include "rendering/device.hpp"
 
-namespace lve
+namespace Setup
 {
     class BlockRegistrySetup
     {

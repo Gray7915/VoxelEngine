@@ -10,11 +10,12 @@
 #include <iostream>
 using json = nlohmann::json;
 
-namespace lve
+namespace Setup
 {
     void BlockRegistrySetup::SetupBlockRegistry(Blocks::BlockRegistry &blockRegistry, Core::Device &device)
     {
-        std::ifstream file("../Content/blocks.json");
+        std::ifstream file("Content/blocks.json");
+        std::cout << "started registering blocks " << '\n';
         if (!file.is_open())
         {
             std::cerr << "Failed to open blocks.json\n";
