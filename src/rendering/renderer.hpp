@@ -8,6 +8,9 @@
 #include "buffer.hpp"
 
 #include <vector>
+#include "ECS/Components/Camera.hpp"
+#include "ECS/Components/Transform.hpp"
+#include "ECS/Coordinator.hpp"
 
 namespace Core
 {
@@ -28,7 +31,7 @@ namespace Core
 		Renderer(Renderer &&) = delete;
 		Renderer &operator=(Renderer &&) = delete;
 
-		void drawFrame();
+		void drawFrame(Entity mainCamera);
 
 	private:
 		void createCommandBuffers();
@@ -44,7 +47,7 @@ namespace Core
 			vk::PipelineStageFlags2 srcStageMask,
 			vk::PipelineStageFlags2 dstStageMask,
 			vk::ImageAspectFlags image_aspect_flags);
-		void updateUniformBuffer(u32 currentFrame);
+		void updateUniformBuffer(u32 currentFrame, Entity mainCamera);
 		void recreateSwapchain();
 
 		// References to other engine components (declaration order = constructor init order)

@@ -64,11 +64,11 @@ namespace Core
 															.rasterizerDiscardEnable = vk::False,
 															.polygonMode = vk::PolygonMode::eFill,
 															.cullMode = vk::CullModeFlagBits::eBack,
-															.frontFace = vk::FrontFace::eCounterClockwise,
+															.frontFace = vk::FrontFace::eClockwise,
 															.depthBiasEnable = vk::False,
 															.lineWidth = 1.0f};
 
-		vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = device.getMaxUsableSampleCount()};
+		vk::PipelineMultisampleStateCreateInfo multisampling{.rasterizationSamples = vk::SampleCountFlagBits::e1, .sampleShadingEnable = vk::False};
 		vk::PipelineColorBlendAttachmentState colorBlendAttachment{
 			.blendEnable = vk::False,
 			.colorWriteMask = vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG | vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA};

@@ -42,8 +42,13 @@ namespace Blocks
     bool WorldVoxelContext::cullFace(ivec3 pos, int face) const
     {
         ivec3 n = pos + Math::DirectionByFaceInt(face);
-        auto def = Blocks::BlockRegistry::Get().GetBlockByID(voxelAt(n).blockID);
-        return true;//def->renderType == lve::RenderType::Block;
+        Voxel voxel = voxelAt(n);
+        if (voxel.blockID == 0)
+        {
+            // std::cout << "voxel id == 0" << '\n';
+        }
+        auto def = Blocks::BlockRegistry::Get().GetBlockByID(voxel.blockID);
+        return def->id != 0;
     }
 
     float WorldVoxelContext::ao(ivec3 pos, int face, size_t cubeVertex) const { return aoValues[calculateAO(pos, face, cubeVertex)]; }
@@ -107,6 +112,6 @@ namespace Blocks
     {
         if (p.y < 0 || p.y >= World::VoxelData::HEIGHT)
             return 0;
-        return 1; // Blocks::BlockRegistry::Get().GetBlockByID(voxelAt(p).blockID)->renderType == lve::RenderType::Block ? 1 : 0;
+        Blocks::BlockRegistry::Get().GetBlockByID(voxelAt(p).blockID)->renderType == Blocks::RenderType::Block ? 1 : 0;
     }
 } // namespace Blocks

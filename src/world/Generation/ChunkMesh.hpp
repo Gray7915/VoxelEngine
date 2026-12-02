@@ -3,6 +3,7 @@
 #include <glm/glm.hpp>
 #include "world/Chunk.hpp"
 #include "rendering/device.hpp"
+#include "utils/JobTypes.hpp"
 
 namespace World
 {
@@ -12,7 +13,7 @@ namespace World
 		ChunkMesh(Core::Device &device);
 		~ChunkMesh() = default;
 
-		void getMesh();
+		MeshResult getMesh(MeshJob &job);
 
 	private:
 		Core::Device &device;

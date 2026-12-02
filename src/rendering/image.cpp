@@ -34,7 +34,7 @@ namespace Core
 			.extent = {width, height, 1},
 			.mipLevels = 1,
 			.arrayLayers = 1,
-			.samples = numSamples,
+			.samples = vk::SampleCountFlagBits::e1,
 			.tiling = tiling,
 			.usage = usage,
 			.sharingMode = vk::SharingMode::eExclusive,

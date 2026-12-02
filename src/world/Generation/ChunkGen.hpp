@@ -14,7 +14,7 @@ namespace World
 
 	private:
 		void runTerrainPass(VoxelData &data, ivec3 chunkCood);
-		Octave *groundNoise;
+		Octave groundNoise;
 		
 	};
 }

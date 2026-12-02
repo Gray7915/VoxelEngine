@@ -1,11 +1,13 @@
 #include "renderer.hpp"
-
 #include <cassert>
 #include <chrono>
 #include <stdexcept>
+#include <iostream>
 
 namespace Core
 {
+
+	extern lve::Coordinator &coordinator;
 
 	Renderer::Renderer(Device &device, Window &window, Swapchain &swapchain, Pipeline &pipeline, Descriptors &descriptors,
 					   const Buffer &vertexBuffer, const Buffer &indexBuffer, u32 indexCount) : device{device},
@@ -138,7 +140,7 @@ namespace Core
 			.renderArea = {.offset = {0, 0}, .extent = extent},
 			.layerCount = 1,
 			.colorAttachmentCount = 1,
-			.pColorAttachments = &colorAttachment,
+			.pColorAttachments = &attachmentInfo,
 			.pDepthAttachment = &depthAttachmentInfo};
 
 		cmd.beginRendering(renderingInfo);
@@ -169,7 +171,7 @@ namespace Core
 		cmd.end();
 	}
 
-	void Renderer::drawFrame()
+	void Renderer::drawFrame(Entity mainCamera)
 	{
 		auto &dev = device.getDevice();
 		auto &queue = device.getGraphicsQueue();
@@ -194,7 +196,7 @@ namespace Core
 			throw std::runtime_error("failed to acquire swap chain image!");
 		}
 
-		updateUniformBuffer(frameIndex);
+		updateUniformBuffer(frameIndex, mainCamera);
 
 		dev.resetFences(*inFlightFences[frameIndex]);
 
@@ -232,7 +234,7 @@ namespace Core
 		frameIndex = (frameIndex + 1) % MAX_FRAMES_IN_FLIGHT;
 	}
 
-	void Renderer::updateUniformBuffer(u32 currentFrame)
+	void Renderer::updateUniformBuffer(u32 currentFrame, Entity mainCamera)
 	{
 		static auto startTime = std::chrono::high_resolution_clock::now();
 
@@ -240,11 +242,14 @@ namespace Core
 		float time = std::chrono::duration<float, std::chrono::seconds::period>(currentTime - startTime).count();
 
 		const vk::Extent2D extent = swapchain.getExtent();
-
+		auto &camera = coordinator.GetComponent<CameraComponent>(mainCamera);
+		auto &transform = coordinator.GetComponent<Transform>(mainCamera);
+		// std::cout << "camrea pos x: " << transform.position.x << " y: "  << transform.position.y << " z: "  << transform.position.z << '\n';
 		UniformBufferObject ubo{};
-		ubo.model = glm::rotate(glm::mat4(1.0f), time * glm::radians(90.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-		ubo.view = glm::lookAt(glm::vec3(2.0f, 2.0f, 2.0f), glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 0.0f, 1.0f));
-		ubo.proj = glm::perspective(glm::radians(45.0f), static_cast<float>(extent.width) / static_cast<float>(extent.height), 0.1f, 10.0f);
+		ubo.model = glm::mat4(1.0f);
+		ubo.view = camera.viewMatrix;
+		ubo.proj = camera.projectionMatrix;
+		ubo.cameraPosition = vec4{transform.position, 1.0};
 
 		descriptors.updateUniform(currentFrame, ubo);
 	}

@@ -13,6 +13,11 @@
 #include "world/Area.hpp"
 #include <memory>
 
+#include "ECS/Coordinator.hpp"
+#include "SetupECS.hpp"
+#include "ECS/Components/Input.hpp"
+#include "ECS/Components/MovementStats.hpp"
+#include "ECS/Components/Gravity.hpp"
 namespace Core
 {
     class App
@@ -37,6 +42,7 @@ namespace Core
         // Resources initialized after the texture atlas is created
         std::unique_ptr<Swapchain> swapchain;
         std::unique_ptr<Texture> texture;
+        std::unique_ptr<TextureAtlas> textureAtlas;
         std::unique_ptr<Descriptors> descriptors;
         std::unique_ptr<Pipeline> pipeline;
 
@@ -45,5 +51,7 @@ namespace Core
 
         std::unique_ptr<Renderer> renderer;
         std::unique_ptr<World::Area> area;
+
+        Entity mainCamera;
     };
 }

@@ -10,9 +10,17 @@
 #endif
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <functional>
 
 namespace Core
 {
+
+	template <typename T, typename... Rest>
+	void hashCombine(std::size_t &seed, const T &v, const Rest &...rest)
+	{
+		seed ^= std::hash<T>{}(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+		(hashCombine(seed, rest), ...);
+	};
 
 	struct Vertex
 	{
@@ -32,6 +40,8 @@ namespace Core
 				vk::VertexInputAttributeDescription(1, 0, vk::Format::eR32G32B32Sfloat, offsetof(Vertex, color)),
 				vk::VertexInputAttributeDescription(2, 0, vk::Format::eR32G32Sfloat, offsetof(Vertex, texCoord))};
 		}
+
+		bool operator==(const Vertex &other) const { return pos == other.pos && color == other.color && texCoord == other.texCoord; }
 	};
 
 	struct UniformBufferObject
@@ -39,5 +49,6 @@ namespace Core
 		glm::mat4 model;
 		glm::mat4 view;
 		glm::mat4 proj;
+		glm::vec4 cameraPosition{0.f};
 	};
 }

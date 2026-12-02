@@ -10,11 +10,15 @@
 
 #include "world/Area.hpp"
 
+namespace lve
+{
+	Coordinator coordinator;
+
+}
 namespace Core
 {
-
+	lve::Coordinator &coordinator = lve::coordinator;
 	std::vector<Vertex> vertices;
-
 	std::vector<u32> indices;
 
 	const std::string MODEL_PATH = "models/viking_room.obj";
@@ -38,27 +42,49 @@ namespace Core
 
 	void App::run()
 	{
+		lve::coordinator.Init();
 		Core::TextureAtlas::Get().createAtlas();
 		ModelLoader::loadModel(MODEL_PATH, vertices, indices);
+		Setup::BlockRegistrySetup::SetupBlockRegistry(Blocks::BlockRegistry::Get(), device);
+		lve::ECSSystems systems = registerECSComponents(lve::coordinator);
+
+		mainCamera = lve::coordinator.CreateEntity();
+		lve::coordinator.AddComponent(mainCamera, InputComponent{});
+		lve::coordinator.AddComponent(mainCamera, MovementStats{6.5f, 6.1f});
+		lve::coordinator.AddComponent(mainCamera, Transform{.position = ivec3(0, 0, 0)});
+		lve::coordinator.AddComponent(mainCamera, CameraComponent{});
+		lve::coordinator.AddComponent(mainCamera, RigidBodyComponent{});
+		lve::coordinator.AddComponent(mainCamera, GravityComponent{});
+
 		area = std::make_unique<World::Area>(device);
-		
+
 		swapchain = std::make_unique<Swapchain>(device, window);
-		texture = std::make_unique<Texture>(device, "Textures/viking_room.png");
+		textureAtlas = std::make_unique<TextureAtlas>();
+		textureAtlas->createAtlas();
+		texture = std::make_unique<Texture>(device, textureAtlas->atlasPixels,  textureAtlas->atlasWidth, textureAtlas->atlasHeight);
 		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);
 
 		pipeline = std::make_unique<Pipeline>(device, swapchain->getFormat(), descriptors->getSetLayout(), std::string(SHADER_DIR) + "/slang.spv");
 
-		vertexBuffer = std::make_unique<Buffer>(Buffer::createVertexBuffer(device, vertices));
+		vertexBuffer = std::make_unique<Buffer>(Buffer::createVertexBuffer(device, area->chunk.verticies));
+		indexBuffer = std::make_unique<Buffer>(Buffer::createIndexBuffer(device, area->chunk.indicies));
 
-		indexBuffer = std::make_unique<Buffer>(Buffer::createIndexBuffer(device, indices));
-
-		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(indices.size()));
+		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(area->chunk.indicies.size()));
 
 		// Main loop.
+		auto currentTime = std::chrono::steady_clock::now();
 		while (!glfwWindowShouldClose(window.getGLFWwindow()))
 		{
+			auto newTime = std::chrono::steady_clock::now();
+			float frameTime = std::chrono::duration<float, std::chrono::seconds::period>(newTime - currentTime).count();
+			currentTime = newTime;
 			glfwPollEvents();
-			renderer->drawFrame();
+			systems.inputSystem->Update(&window);
+			systems.cameraSystem->Update(static_cast<float>(WIDTH) / static_cast<float>(HEIGHT));
+			systems.movementSystem->UpdateCamera();
+			systems.movementSystem->Update(frameTime);
+			systems.physicsSystem->Update(frameTime);
+			renderer->drawFrame(mainCamera);
 		}
 	}
 }

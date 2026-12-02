@@ -92,6 +92,7 @@ namespace Blocks
         {
         case BlockBehaviourType::NONE:
             emitBlock(ctx, out, pos, voxel.blockID);
+            // std::cout << "emit block ran?" << '\n';
             break;
         case BlockBehaviourType::CONNECTED:
             // emitConnectedBlock(ctx, out, pos, *def, voxel);

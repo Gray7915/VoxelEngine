@@ -8,11 +8,10 @@
 
 struct MeshJob
 {
-	ivec3 chunkCoord;
-	ivec3 worldOffset;
+	ivec3 chunkCoord = ivec3(0, 0, 0);
+	ivec3 worldOffset = ivec3(0, 0, 0);
 	World::VoxelData voxelData;
 	World::NeighborVoxelInfo neighborVoxelData;
-	Core::Device *device = nullptr;
 	bool isFirstMesh = false;
 };
 

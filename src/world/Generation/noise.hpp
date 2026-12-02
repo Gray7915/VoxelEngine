@@ -18,7 +18,7 @@ namespace World
     {
         size_t n;
         float o;
-        FastNoiseLite fnl;
+        FastNoiseLite fnl;  
 
         Octave() : Octave(0, 4, 0.5f) {}
         Octave(u64 worldSeed, size_t n, float o) : n(n), o(o)

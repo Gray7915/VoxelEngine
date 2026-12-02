@@ -185,6 +185,7 @@ namespace Core
 		createImageViews();
 		createRenderFinishedSemaphores();
 		createDepthResources();
+		createColorResources();
 		return true;
 	}
 
