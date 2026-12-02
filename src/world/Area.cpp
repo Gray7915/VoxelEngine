@@ -4,12 +4,25 @@
 namespace World
 {
 	Area::~Area() = default;
-
-	Area::Area(Core::Device &Device) : device(Device)
+	/*
+		- Setup unordered map of chunks that generate outward from the camera position. 
+		- Have a set of flags for a chunk that denote generating, waiting for meshing, ect 
+		- Have render distance variable 
+	
+	*/
+	Area::Area(Core::Device &device) : device(device), chunkMesh(device)
 	{
+		chunk.voxelData.allocate();
+		chunk.setVoxelData(chunkGen.generateTerrain(ivec3(1, 1, 1)));
+		chunk.neighborVoxelData.allocate();
+		MeshJob job{.chunkCoord = ivec3(0, 0, 0), .worldOffset = ivec3(0, 0, 0), .voxelData = chunk.voxelData, .neighborVoxelData = chunk.neighborVoxelData, .isFirstMesh = true};
+		MeshResult result = chunkMesh.getMesh(job);
+		chunk.indicies = result.indices;
+		chunk.verticies = result.verticies;
+		std::cout << "indicies = " << chunk.indicies.size() << " verticies = " << chunk.verticies.size() << '\n';
 	}
 
-	void Area::updateArea(){
-
+	void Area::updateArea()
+	{
 	}
 }
