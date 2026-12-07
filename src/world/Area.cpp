@@ -5,10 +5,10 @@ namespace World
 {
 	Area::~Area() = default;
 	/*
-		- Setup unordered map of chunks that generate outward from the camera position. 
-		- Have a set of flags for a chunk that denote generating, waiting for meshing, ect 
-		- Have render distance variable 
-	
+		- Setup unordered map of chunks that generate outward from the camera position.
+		- Have a set of flags for a chunk that denote generating, waiting for meshing, ect
+		- Have render distance variable
+
 	*/
 	Area::Area(Core::Device &device) : device(device), chunkMesh(device)
 	{
@@ -22,7 +22,16 @@ namespace World
 		std::cout << "indicies = " << chunk.indicies.size() << " verticies = " << chunk.verticies.size() << '\n';
 	}
 
-	void Area::updateArea()
+	void Area::updateArea(ivec3 playerPosition)
 	{
+		for (auto chunk = loadedChunks.begin(); chunk != loadedChunks.end();)
+		{
+			ivec3 chunkPosition = chunk->first;
+			if (playerPosition.x + horiztonalLoadDistance > chunkPosition.x ||
+				playerPosition.y + verticalLoadDistance > chunkPosition.y ||
+				playerPosition.z + horiztonalLoadDistance > chunkPosition.z){
+					//chunk go bye bye, gotten get deletion queue in device going first though
+				}
+		}
 	}
 }

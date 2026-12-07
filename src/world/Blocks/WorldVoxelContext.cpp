@@ -112,6 +112,6 @@ namespace Blocks
     {
         if (p.y < 0 || p.y >= World::VoxelData::HEIGHT)
             return 0;
-        Blocks::BlockRegistry::Get().GetBlockByID(voxelAt(p).blockID)->renderType == Blocks::RenderType::Block ? 1 : 0;
+        return Blocks::BlockRegistry::Get().GetBlockByID(voxelAt(p).blockID)->renderType == Blocks::RenderType::Block ? 1 : 0;
     }
 } // namespace Blocks

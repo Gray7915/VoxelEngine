@@ -27,7 +27,7 @@ namespace World
 				float noiseValue = groundNoise.sample(vec2(worldPos.x + x, worldPos.z + z) * 0.01f, 234532);
 
 				int surfaceHeight = 32 + (int)(noiseValue * 20.0f);
-				std::cout << "surface height " << surfaceHeight << '\n';
+				// std::cout << "surface height " << surfaceHeight << '\n';
 				for (int y = 0; y < VoxelData::HEIGHT; y++)
 				{
 					if (y == surfaceHeight)

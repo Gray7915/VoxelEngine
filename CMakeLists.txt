@@ -12,7 +12,9 @@ set(SHADER_SLANG_SOURCES
 find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+add_subdirectory(src/Shared)
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
+list(FILTER SOURCES EXCLUDE REGEX "/src/Shared/")
 # Executable
 add_executable(VulkanEngine
     ${SOURCES}
@@ -27,6 +29,7 @@ target_include_directories(VulkanEngine PRIVATE
 
 # Link libraries
 target_link_libraries(VulkanEngine PRIVATE
+    Shared 
     Vulkan::Vulkan
     glfw
     glm::glm
