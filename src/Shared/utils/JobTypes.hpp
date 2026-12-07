@@ -1,8 +1,8 @@
 #pragma once
 
 #include "utils/types.hpp"
-#include "world/VoxelData.hpp"
-#include "world/NeighborVoxelInfo.hpp"
+#include "World/VoxelData.hpp"
+#include "World/NeighborVoxelInfo.hpp"
 #include "rendering/device.hpp"
 #include "utils/vertex.hpp"
 

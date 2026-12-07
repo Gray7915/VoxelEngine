@@ -2,8 +2,8 @@
 #include <vector>
 #include "utils/vertex.hpp"
 #include "utils/Constants.hpp"
-#include "VoxelData.hpp"
-#include "NeighborVoxelInfo.hpp"
+#include "World/VoxelData.hpp"
+#include "World/NeighborVoxelInfo.hpp"
 #include "rendering/device.hpp"
 namespace World
 {
