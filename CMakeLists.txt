@@ -1,46 +1,23 @@
-﻿cmake_minimum_required(VERSION 3.25)#set(CMAKE_BUILD_TYPE Debug)
+﻿cmake_minimum_required(VERSION 3.25)
 project(VulkanEngine LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Keep the exe where it was, so launch configs and relative paths still work
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+
 set(SLANGC_EXECUTABLE "C:/VulkanSDK/1.4.363.1/bin/slangc.exe")
-set(SHADER_SLANG_SOURCES
-    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/shader.slang"
-)
-# Find dependencies
+set(SHADER_SLANG_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/shaders/shader.slang")
+
 find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+
 add_subdirectory(src/Shared)
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
-list(FILTER SOURCES EXCLUDE REGEX "/src/Shared/")
-# Executable
-add_executable(VulkanEngine
-    ${SOURCES}
-)
-
-# Include directories
-target_include_directories(VulkanEngine PRIVATE
-     ${PROJECT_SOURCE_DIR}/src
-     ${PROJECT_SOURCE_DIR}/external
-     ${PROJECT_SOURCE_DIR}/external/nlohmann
-)
-
-# Link libraries
-target_link_libraries(VulkanEngine PRIVATE
-    Shared 
-    Vulkan::Vulkan
-    glfw
-    glm::glm
-)
-
-target_compile_definitions(VulkanEngine PRIVATE
-    VULKAN_HPP_NO_STRUCT_CONSTRUCTORS=1   # makes vk::ApplicationInfo etc. aggregates, so designated initializers work
-    VULKAN_HPP_DISPATCH_LOADER_DYNAMIC=1
-    GLM_FORCE_DEPTH_ZERO_TO_ONE           # Vulkan depth range is 0..1
-    SHADER_DIR="${CMAKE_CURRENT_SOURCE_DIR}/shaders"
-)
+add_subdirectory(src/Server)
+add_subdirectory(src/Client)
 
 function (add_slang_shader_target TARGET)
   cmake_parse_arguments ("SHADER" "" "" "SOURCES" ${ARGN})
