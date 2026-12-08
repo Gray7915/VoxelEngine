@@ -21,23 +21,7 @@ namespace lve
     extern Coordinator coordinator;
 
     // CSV log file — opened once, stays open for the lifetime of the program.
-    static std::ofstream s_velocityLog;
-
-    // Call once before the first Update() to open the file and write the header.
-    static void EnsureVelocityLogOpen()
-    {
-        if (s_velocityLog.is_open())
-            return;
-
-        s_velocityLog.open("velocity_log.csv", std::ios::out | std::ios::trunc);
-        if (!s_velocityLog.is_open())
-        {
-            std::cerr << "[MovementSystem] WARNING: could not open velocity_log.csv for writing.\n";
-            return;
-        }
-
-        s_velocityLog << "type,deltaTime,frame,vx,vy,vz,speed_xz,speed_3d,mouseDeltaX,mouseDeltaY,any_input,forward,backward,left,right\n";
-    }
+    // static std::ofstream s_velocityLog;
 
     void MovementSystem::UpdateCamera()
     {
@@ -50,11 +34,6 @@ namespace lve
             transform.rotation.x += input.mouseDeltaY * moveStats.mouseSensitivity;
             transform.rotation.x = glm::clamp(transform.rotation.x, -1.5f, 1.5f);
             transform.rotation.y = glm::mod(transform.rotation.y, glm::two_pi<float>());
-
-            if (s_velocityLog.is_open())
-            {
-                s_velocityLog << "camera,0,0,0,0,0,0,0," << input.mouseDeltaX << ',' << input.mouseDeltaY << ",0,0,0,0,0\n";
-            }
         }
     }
 
@@ -65,7 +44,6 @@ namespace lve
         m_smoothedDt = glm::clamp(dt, 0.0f, 0.0333f);
         float smoothDt = m_smoothedDt;
 
-        EnsureVelocityLogOpen();
 
         for (auto const &entity : mEntities)
         {

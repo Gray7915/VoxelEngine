@@ -17,7 +17,7 @@ namespace World
 		std::vector<Core::Vertex> verticies;
 		std::vector<u32> indicies;
 
-	public:
+	
 		VoxelData voxelData;
 		NeighborVoxelInfo neighborVoxelData;
 	};
