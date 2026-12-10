@@ -2,7 +2,9 @@
 file(GLOB_RECURSE CLIENT_SOURCES CONFIGURE_DEPENDS ${PROJECT_SOURCE_DIR}/src/*.cpp)
 list(FILTER CLIENT_SOURCES EXCLUDE REGEX "/src/(Shared|Server)/")
 
+
 add_executable(VulkanEngine ${CLIENT_SOURCES})
+
 
 target_include_directories(VulkanEngine PRIVATE
     ${PROJECT_SOURCE_DIR}/src
@@ -17,6 +19,8 @@ target_link_libraries(VulkanEngine PRIVATE
     glfw
     glm::glm
 )
+
+target_link_libraries(VoxelServer PRIVATE Shared)
 
 target_compile_definitions(VulkanEngine PRIVATE
     VULKAN_HPP_NO_STRUCT_CONSTRUCTORS=1

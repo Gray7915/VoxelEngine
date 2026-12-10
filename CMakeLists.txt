@@ -11,9 +11,28 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
 set(SLANGC_EXECUTABLE "C:/VulkanSDK/1.4.363.1/bin/slangc.exe")
 set(SHADER_SLANG_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/shaders/shader.slang")
 
+add_custom_target(copy_textures ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/textures
+            ${CMAKE_BINARY_DIR}/textures
+    COMMENT "Copying textures"
+)
+add_custom_target(copy_models ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/models
+            ${CMAKE_BINARY_DIR}/models
+    COMMENT "Copying models")
+
+add_custom_target(copy_content ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+            ${CMAKE_SOURCE_DIR}/content
+            ${CMAKE_BINARY_DIR}/content
+    COMMENT "Copying models")
+
 find_package(Vulkan REQUIRED)
 find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
+find_package(GameNetworkingSockets CONFIG REQUIRED)
 
 add_subdirectory(src/Shared)
 add_subdirectory(src/Server)
@@ -40,3 +59,6 @@ endfunction()
 
 add_slang_shader_target(foo SOURCES ${SHADER_SLANG_SOURCES})
 add_dependencies(VulkanEngine foo)
+add_dependencies(VulkanEngine copy_textures)
+add_dependencies(VulkanEngine copy_models)
+add_dependencies(VulkanEngine copy_content)

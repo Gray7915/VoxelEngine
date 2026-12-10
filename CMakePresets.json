@@ -9,9 +9,14 @@
       "binaryDir": "${sourceDir}/out/build/${presetName}",
       "installDir": "${sourceDir}/out/install/${presetName}",
       "cacheVariables": {
-        "CMAKE_C_COMPILER": "C:/msys64/ucrt64/bin/gcc.exe",
-        "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe"
-      },
+  "CMAKE_C_COMPILER": "C:/msys64/ucrt64/bin/gcc.exe",
+  "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe",
+  "CMAKE_EXPORT_COMPILE_COMMANDS": "TRUE",
+  "CMAKE_TOOLCHAIN_FILE": "C:/dev/vcpkg/scripts/buildsystems/vcpkg.cmake",
+  "VCPKG_TARGET_TRIPLET": "x64-mingw-dynamic",
+  "VCPKG_HOST_TRIPLET": "x64-mingw-dynamic",
+  "GameNetworkingSockets_DIR": "C:/dev/vcpkg/installed/x64-mingw-dynamic/share/gamenetworkingsockets"
+},
       "condition": {
         "type": "equals",
         "lhs": "${hostSystemName}",

@@ -61,7 +61,7 @@ namespace Core
 		swapchain = std::make_unique<Swapchain>(device, window);
 		textureAtlas = std::make_unique<TextureAtlas>();
 		textureAtlas->createAtlas();
-		texture = std::make_unique<Texture>(device, textureAtlas->atlasPixels,  textureAtlas->atlasWidth, textureAtlas->atlasHeight);
+		texture = std::make_unique<Texture>(device, textureAtlas->atlasPixels, textureAtlas->atlasWidth, textureAtlas->atlasHeight);
 		descriptors = std::make_unique<Descriptors>(device, Renderer::MAX_FRAMES_IN_FLIGHT, *texture);
 
 		pipeline = std::make_unique<Pipeline>(device, swapchain->getFormat(), descriptors->getSetLayout(), std::string(SHADER_DIR) + "/slang.spv");
@@ -71,6 +71,11 @@ namespace Core
 
 		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(area->chunk.indicies.size()));
 
+		
+		netClient.SetMessageHandler([](const std::string &msg, double rttMs)
+									{ printf("Server echoed: %s (round-trip %.3f ms)\n", msg.c_str(), rttMs); });
+		netClient.Connect("127.0.0.1:7777");
+
 		// Main loop.
 		auto currentTime = std::chrono::steady_clock::now();
 		while (!glfwWindowShouldClose(window.getGLFWwindow()))
@@ -79,6 +84,11 @@ namespace Core
 			float frameTime = std::chrono::duration<float, std::chrono::seconds::period>(newTime - currentTime).count();
 			currentTime = newTime;
 			glfwPollEvents();
+			netClient.Poll();
+			auto &input = coordinator.GetComponent<InputComponent>(mainCamera);
+			if(input.leftMouseClicked){
+				netClient.Send("clicked");
+			}
 			systems.inputSystem->Update(&window);
 			systems.cameraSystem->Update(static_cast<float>(WIDTH) / static_cast<float>(HEIGHT));
 			systems.movementSystem->UpdateCamera();
