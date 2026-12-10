@@ -1,27 +1,24 @@
 #pragma once
-
+#include <vector>
+#include "utils/vertex.hpp"
+#include "utils/Constants.hpp"
 #include "World/VoxelData.hpp"
-#include "utils/types.hpp"
-
+#include "World/NeighborVoxelInfo.hpp"
+#include "rendering/device.hpp"
 namespace World
 {
-    class Chunk
-    {
-    public:
-        Chunk() = default;
-        ~Chunk() = default;
+	class Chunk
+	{
+	public:
+		Chunk() = default;
+		~Chunk() = default;
 
-        void setVoxelData(VoxelData data) { this->voxelData = data; }
-        VoxelData getVoxelData() { return voxelData; }
+		void setVoxelData(VoxelData data) { this->voxelData = data; };
+		std::vector<Core::Vertex> verticies;
+		std::vector<u32> indicies;
 
-        void setCoordinate(ivec3 coordinate) { coordinate = coordinate; }
-        ivec3 getCoordinate() { return coordinate; }
-
-        u32 addToRevisionCounter() { revisionCounter += 1; }
-
-    private:
-        u32 revisionCounter;
-        ivec3 coordinate;
-        VoxelData voxelData;
-    }
+	
+		VoxelData voxelData;
+		NeighborVoxelInfo neighborVoxelData;
+	};
 }

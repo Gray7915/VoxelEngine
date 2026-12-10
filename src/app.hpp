@@ -18,6 +18,8 @@
 #include "ECS/Components/Input.hpp"
 #include "ECS/Components/MovementStats.hpp"
 #include "ECS/Components/Gravity.hpp"
+
+#include "NetClient.hpp"
 namespace Core
 {
     class App
@@ -53,5 +55,7 @@ namespace Core
         std::unique_ptr<World::Area> area;
 
         Entity mainCamera;
+
+        Net::NetClient netClient;
     };
 }
