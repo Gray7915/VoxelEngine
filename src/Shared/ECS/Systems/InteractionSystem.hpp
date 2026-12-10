@@ -3,15 +3,15 @@
 #include "ECS/Coordinator.hpp"
 #include "ECS/Components/Transform.hpp"
 #include "ECS/Components/AABBComponent.hpp"
-#include "ECS/Components/Camera.hpp"
+//#include "ECS/Components/Camera.hpp"
 #include "ECS/Components/Input.hpp"
 #include "ECS/Components/InventoryComponent.hpp"
 #include "ECS/Components/InteractionProgress.hpp"
 
-#include "rendering/window.hpp"
-#include "rendering/device.hpp"
+//#include "rendering/window.hpp"
+//#include "rendering/device.hpp"
 
-#include "World/Area.hpp"
+//#include "World/Area.hpp"
 
 namespace lve
 {

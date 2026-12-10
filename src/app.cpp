@@ -71,9 +71,8 @@ namespace Core
 
 		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(area->chunk.indicies.size()));
 
-		
-		netClient.SetMessageHandler([](const std::string &msg, double rttMs)
-									{ printf("Server echoed: %s (round-trip %.3f ms)\n", msg.c_str(), rttMs); });
+		netClient.SetMessageHandler([this](const std::string &msg, double rttMs)
+									{ printf("Echo: %s | measured %.1f ms | GNS ping %d ms\n", msg.c_str(), rttMs, netClient.GetPingMs()); });
 		netClient.Connect("127.0.0.1:7777");
 
 		// Main loop.
@@ -85,8 +84,26 @@ namespace Core
 			currentTime = newTime;
 			glfwPollEvents();
 			netClient.Poll();
+			static float acc = 0;
+			static int frames = 0;
+			acc += frameTime;
+			++frames;
+			if (acc >= 1.0f)
+			{
+				printf("FPS: %d (%.1f ms/frame)\n", frames, 1000.0f * acc / frames);
+				acc = 0;
+				frames = 0;
+			}
+			static auto lastAttempt = std::chrono::steady_clock::now();
+			if (netClient.GetState() == Net::State::Failed &&
+				std::chrono::steady_clock::now() - lastAttempt > std::chrono::seconds(2))
+			{
+				lastAttempt = std::chrono::steady_clock::now();
+				netClient.Connect("127.0.0.1:7777");
+			}
 			auto &input = coordinator.GetComponent<InputComponent>(mainCamera);
-			if(input.leftMouseClicked){
+			if (input.leftMouseClicked)
+			{
 				netClient.Send("clicked");
 			}
 			systems.inputSystem->Update(&window);

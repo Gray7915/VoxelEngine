@@ -48,7 +48,7 @@ namespace Net
         bool IsConnected() const { return m_state == State::Connected; }
 
         void SetMessageHandler(MessageHandler handler) { m_onMessage = std::move(handler); }
-
+        int GetPingMs() const;
     private:
         static void StatusChangedThunk(SteamNetConnectionStatusChangedCallback_t *info);
         void OnStatusChanged(SteamNetConnectionStatusChangedCallback_t *info);

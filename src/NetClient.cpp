@@ -211,4 +211,14 @@ namespace Net
         m_state = State::Disconnected;
         m_pendingSends.clear();
     }
+
+    int NetClient::GetPingMs() const
+    {
+        if (m_state != State::Connected)
+            return -1;
+        SteamNetConnectionRealTimeStatus_t status;
+        if (m_iface->GetConnectionRealTimeStatus(m_conn, &status, 0, nullptr) != k_EResultOK)
+            return -1;
+        return status.m_nPing;
+    }
 }

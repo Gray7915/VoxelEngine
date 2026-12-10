@@ -6,7 +6,7 @@
 #include "ECS/Components/Transform.hpp"
 #include "ECS/Components/InteractionProgress.hpp"
 
-#include "World/Area.hpp"
+//#include "World/Area.hpp"
 
 #include "utils/types.hpp"
 // #include "utils/lve_util.hpp"

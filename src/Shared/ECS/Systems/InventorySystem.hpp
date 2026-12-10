@@ -1,7 +1,7 @@
 #pragma once
 #include "ECS/System.hpp"
 #include "ECS/Components/InventoryComponent.hpp"
-#include "World/Area.hpp"
+//#include "World/Area.hpp"
 
 namespace lve
 { /*

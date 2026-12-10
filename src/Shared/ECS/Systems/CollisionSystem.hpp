@@ -5,7 +5,7 @@
 #include "ECS/Components/AABBComponent.hpp"
 #include "ECS/Components/RigidBody.hpp"
 
-#include "World/Area.hpp"
+
 
 namespace lve
 { /*
