@@ -71,8 +71,12 @@ namespace Core
 
 		renderer = std::make_unique<Renderer>(device, window, *swapchain, *pipeline, *descriptors, *vertexBuffer, *indexBuffer, static_cast<u32>(area->chunk.indicies.size()));
 
-		netClient.SetMessageHandler([this](const std::string &msg, double rttMs)
-									{ printf("Echo: %s | measured %.1f ms | GNS ping %d ms\n", msg.c_str(), rttMs, netClient.GetPingMs()); });
+		netClient.SetChunkHandler([](const Net::ChunkPacket &packet)
+								  {
+    printf("Received %d elements:", packet.numElements);
+    for (int i = 0; i < packet.numElements; ++i)
+        printf(" %d", packet.elements[i]);
+    printf("\n"); });
 		netClient.Connect("127.0.0.1:7777");
 
 		// Main loop.
@@ -104,7 +108,13 @@ namespace Core
 			auto &input = coordinator.GetComponent<InputComponent>(mainCamera);
 			if (input.leftMouseClicked)
 			{
-				netClient.Send("clicked");
+				Net::ChunkPacket packet{};
+				packet.numElements = 5;
+				for (int i = 0; i < packet.numElements; ++i)
+					packet.elements[i] = (i + 1) * 10; // 10 20 30 40 50
+
+				if (!netClient.Send(packet))
+					puts("Send failed (not connected?)");
 			}
 			systems.inputSystem->Update(&window);
 			systems.cameraSystem->Update(static_cast<float>(WIDTH) / static_cast<float>(HEIGHT));

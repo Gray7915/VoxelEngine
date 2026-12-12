@@ -1,10 +1,11 @@
+#pragma once
+
 #include "utils/types.hpp"
 #include "Net/Buffer.hpp"
-#include <cstring>
 
 namespace Net
 {
-	void WriteInteger(Buffer &buffer, u32 value)
+	inline void WriteInteger(Buffer &buffer, u32 value)
 	{
 		assert(buffer.index <= buffer.size && buffer.size - buffer.index >= 4);
 
@@ -17,13 +18,13 @@ namespace Net
 		buffer.index += 4;
 	}
 
-	void WriteFloat(Buffer &buffer, f32 value)
+	inline void WriteFloat(Buffer &buffer, f32 value)
 	{
 		static_assert(sizeof(f32) == 4 && std::numeric_limits<f32>::is_iec559);
 		WriteInteger(buffer, std::bit_cast<u32>(value));
 	}
 
-	void WriteByte(Buffer &buffer, u8 value)
+	inline void WriteByte(Buffer &buffer, u8 value)
 	{
 		assert(buffer.index < buffer.size);
 
@@ -31,7 +32,7 @@ namespace Net
 		buffer.index += 1;
 	}
 
-	void WriteShort(Buffer &buffer, u16 value)
+	inline void WriteShort(Buffer &buffer, u16 value)
 	{
 		assert(buffer.index <= buffer.size && buffer.size - buffer.index >= 2);
 

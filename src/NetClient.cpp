@@ -152,54 +152,55 @@ namespace Net
                 break;
 
             auto receiveTime = Clock::now();
-
-            // Copy and release everything first, so a handler that calls Disconnect() is safe.
-            std::vector<std::pair<std::string, double>> received;
+            std::vector<ChunkPacket> received;
             received.reserve(n);
+
             for (int i = 0; i < n; ++i)
             {
-                double rtt = -1.0;
-                if (!m_pendingSends.empty())
-                {
-                    rtt = std::chrono::duration<double, std::milli>(receiveTime - m_pendingSends.front()).count();
-                    m_pendingSends.pop_front();
-                }
-                received.emplace_back(
-                    std::string((const char *)msgs[i]->m_pData, msgs[i]->m_cbSize), rtt);
+                Buffer readBuffer{};
+                readBuffer.data = static_cast<u8 *>(msgs[i]->m_pData);
+                readBuffer.size = msgs[i]->m_cbSize;
+                readBuffer.index = 0;
+
+                ChunkPacket packet{};
+                if (packet.Read(readBuffer))
+                    received.push_back(packet);
+                else
+                    puts("Discarded invalid packet.");
+
                 msgs[i]->Release();
             }
 
-            for (auto &[text, rtt] : received)
+            for (const ChunkPacket &packet : received)
             {
-                if (m_onMessage)
-                    m_onMessage(text, rtt);
+                if (m_onChunk)
+                    m_onChunk(packet);
                 else
-                    printf("Server echoed: %s (round-trip %.3f ms)\n", text.c_str(), rtt);
-            }
+                    printf("Received chunk with %d elements\n", packet.numElements);
 
-            if (m_state != State::Connected)
-                break;
+                if (m_state != State::Connected)
+                    break;
+            }
         }
     }
 
-    bool NetClient::Send(const std::string &msg)
+    bool NetClient::Send(const ChunkPacket &packet)
     {
-        if (m_state != State::Connected || msg.empty())
+        if (!IsConnected())
             return false;
 
-        auto sendTime = Clock::now();
-        EResult r = m_iface->SendMessageToConnection(
-            m_conn, msg.data(), (uint32)msg.size(),
-            k_nSteamNetworkingSend_ReliableNoNagle, nullptr);
-
-        if (r != k_EResultOK)
-        {
-            printf("Failed to send packet (EResult %d).\n", (int)r);
+        if (packet.numElements < 0 || packet.numElements > static_cast<int>(MaxElements))
             return false;
-        }
 
-        m_pendingSends.push_back(sendTime);
-        return true;
+        u8 storage[4 + MaxElements * 4];
+        Buffer buffer{};
+        buffer.data = storage;
+        buffer.size = sizeof(storage);
+        buffer.index = 0;
+
+        packet.Write(buffer);
+
+        return m_iface->SendMessageToConnection(m_conn, storage, static_cast<uint32>(buffer.index), k_nSteamNetworkingSend_ReliableNoNagle, nullptr) == k_EResultOK;
     }
 
     void NetClient::Disconnect()

@@ -7,6 +7,8 @@
 #include <functional>
 #include <string>
 
+#include "Net/Packets/ChunkPacket.hpp"
+
 class ISteamNetworkingSockets;
 
 namespace Net
@@ -25,7 +27,7 @@ namespace Net
     {
     public:
         // rttMs is the round-trip time of the matching send, or -1 if there was no matching send.
-        using MessageHandler = std::function<void(const std::string &msg, double rttMs)>;
+        using ChunkHandler = std::function<void(const ChunkPacket &)>;
 
         NetClient();
         ~NetClient();
@@ -40,15 +42,16 @@ namespace Net
         void Poll();
 
         // Sends a reliable message. Returns false if not connected or the send failed.
-        bool Send(const std::string &msg);
-
+        bool Send(const ChunkPacket &packet);
+        
         void Disconnect();
 
         State GetState() const { return m_state; }
         bool IsConnected() const { return m_state == State::Connected; }
 
-        void SetMessageHandler(MessageHandler handler) { m_onMessage = std::move(handler); }
+        void SetChunkHandler(ChunkHandler handler) { m_onChunk = std::move(handler); }
         int GetPingMs() const;
+
     private:
         static void StatusChangedThunk(SteamNetConnectionStatusChangedCallback_t *info);
         void OnStatusChanged(SteamNetConnectionStatusChangedCallback_t *info);
@@ -66,7 +69,7 @@ namespace Net
         std::chrono::duration<float> m_connectTimeout{5.0f};
 
         std::deque<Clock::time_point> m_pendingSends;
-        MessageHandler m_onMessage;
+        std::function<void(const Net::ChunkPacket &)> m_onChunk;
 
         static int s_initCount;
     };

@@ -12,6 +12,7 @@
 #include <chrono>
 
 #include "utils/types.hpp"
+#include "NET/Packets/ChunkPacket.hpp"
 
 static constexpr u16 Port = 7777;
 static constexpr size_t Max_Clients = 32;
@@ -21,6 +22,8 @@ static HSteamListenSocket ListenSocket = k_HSteamListenSocket_Invalid;
 static HSteamNetPollGroup PollGroup = k_HSteamNetPollGroup_Invalid;
 static std::set<HSteamNetConnection> Clients;
 static std::atomic<bool> Running{true};
+
+static int testArray[] = {0, 1, 2, 3, 4, 5, 6, 7};
 
 static void DebugOutput(ESteamNetworkingSocketsDebugOutputType, const char *msg)
 {
@@ -105,15 +108,32 @@ int main()
 
         for (int i = 0; i < n; ++i)
         {
-            std::string text((const char *)msgs[i]->m_pData, msgs[i]->m_cbSize);
-            printf("Client %u says: %s\n", (unsigned)msgs[i]->m_conn, text.c_str());
+            Net::Buffer readBuffer{};
+            readBuffer.data = static_cast<u8 *>(msgs[i]->m_pData);
+            readBuffer.size = msgs[i]->m_cbSize;
+            readBuffer.index = 0;
 
-            EResult result = SNSInterface->SendMessageToConnection(msgs[i]->m_conn, msgs[i]->m_pData, msgs[i]->m_cbSize, k_nSteamNetworkingSend_ReliableNoNagle, nullptr);
-            printf("[DEBUG] echo send result: %d\n", (int)result);
-            if (result != k_EResultOK)
+            Net::ChunkPacket packet{};
+            if (packet.Read(readBuffer))
             {
-                printf("Failed to echo message (EResult %d).\n", (int)result);
+                printf("Client %u sent %d elements:", (unsigned)msgs[i]->m_conn, packet.numElements);
+                for (int j = 0; j < packet.numElements; ++j)
+                    printf(" %d", packet.elements[j]);
+                printf("\n");
+
+                // echo the original bytes straight back
+                EResult result = SNSInterface->SendMessageToConnection(
+                    msgs[i]->m_conn, msgs[i]->m_pData, msgs[i]->m_cbSize,
+                    k_nSteamNetworkingSend_ReliableNoNagle, nullptr);
+
+                if (result != k_EResultOK)
+                    printf("Failed to echo message (EResult %d).\n", (int)result);
             }
+            else
+            {
+                printf("Client %u sent an invalid packet.\n", (unsigned)msgs[i]->m_conn);
+            }
+
             msgs[i]->Release();
         }
         SNSInterface->RunCallbacks();

@@ -12,7 +12,7 @@ namespace Net
 		int numElements;
 		int elements[MaxElements];
 
-		void Write(Buffer &buffer)
+		void Write(Buffer &buffer) const
 		{
 			WriteInteger(buffer, numElements);
 			for (int i = 0; i < numElements; i++)
@@ -21,11 +21,22 @@ namespace Net
 			}
 		}
 
-		void Read(Buffer &buffer)
+		bool Read(Buffer &buffer)
 		{
-			ReadInteger(buffer, numElements);
+			if (buffer.index > buffer.size || buffer.size - buffer.index < 4)
+				return false;
+
+			const u32 count = ReadInteger(buffer);
+
+			if (count > MaxElements || count > (buffer.size - buffer.index) / 4)
+				return false;
+
+			numElements = static_cast<int>(count);
+
 			for (int i = 0; i < numElements; ++i)
-				ReadInteger(buffer, elements[i]);
+				elements[i] = static_cast<int>(ReadInteger(buffer));
+
+			return true;
 		}
 	};
 }

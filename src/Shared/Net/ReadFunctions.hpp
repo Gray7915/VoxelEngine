@@ -6,7 +6,7 @@
 
 namespace Net
 {
-	u32 ReadInteger(Buffer &buffer)
+	inline u32 ReadInteger(Buffer &buffer)
 	{
 		assert(buffer.index <= buffer.size && buffer.size - buffer.index >= 4);
 
@@ -17,12 +17,12 @@ namespace Net
 		return value;
 	}
 
-	f32 ReadFloat(Buffer &buffer)
+	inline f32 ReadFloat(Buffer &buffer)
 	{
 		return std::bit_cast<f32>(ReadInteger(buffer));
 	}
 
-	u8 ReadByte(Buffer &buffer)
+	inline u8 ReadByte(Buffer &buffer)
 	{
 		assert(buffer.index < buffer.size);
 
@@ -31,7 +31,7 @@ namespace Net
 		return value;
 	}
 
-	u16 ReadShort(Buffer &buffer)
+	inline u16 ReadShort(Buffer &buffer)
 	{
 		assert(buffer.index <= buffer.size && buffer.size - buffer.index >= 2);
 
