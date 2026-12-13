@@ -73,10 +73,14 @@ namespace Core
 
 		netClient.SetChunkHandler([](const Net::ChunkPacket &packet)
 								  {
-    printf("Received %d elements:", packet.numElements);
-    for (int i = 0; i < packet.numElements; ++i)
-        printf(" %d", packet.elements[i]);
-    printf("\n"); });
+    		printf("Received %d elements:", packet.numElements);
+			
+			for (int i = 0; i < packet.numElements; ++i){
+				printf(" %d", packet.elements[i]);
+			}
+				
+			printf("\n"); });
+
 		netClient.Connect("127.0.0.1:7777");
 
 		// Main loop.
