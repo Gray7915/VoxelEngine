@@ -136,71 +136,48 @@ namespace Net
             return;
         }
 
-        if (m_state != State::Connected)
-            return;
-
         ISteamNetworkingMessage *msgs[16];
-        for (;;)
+        while (m_state == State::Connected)
         {
             int n = m_iface->ReceiveMessagesOnConnection(m_conn, msgs, 16);
-            if (n < 0)
-            {
-                puts("ReceiveMessagesOnConnection failed.");
+            if (n <= 0)
                 break;
-            }
-            if (n == 0)
-                break;
-
-            auto receiveTime = Clock::now();
-            std::vector<ChunkPacket> received;
-            received.reserve(n);
 
             for (int i = 0; i < n; ++i)
             {
-                Buffer readBuffer{};
-                readBuffer.data = static_cast<u8 *>(msgs[i]->m_pData);
-                readBuffer.size = msgs[i]->m_cbSize;
-                readBuffer.index = 0;
+                if (m_state == State::Connected)
+                {
+                    Buffer readBuffer{};
+                    readBuffer.data = static_cast<u8 *>(msgs[i]->m_pData);
+                    readBuffer.size = msgs[i]->m_cbSize;
+                    readBuffer.index = 0;
 
-                ChunkPacket packet{};
-                if (packet.Read(readBuffer))
-                    received.push_back(packet);
-                else
-                    puts("Discarded invalid packet.");
-
+                    Dispatch(readBuffer);
+                }
                 msgs[i]->Release();
-            }
-
-            for (const ChunkPacket &packet : received)
-            {
-                if (m_onChunk)
-                    m_onChunk(packet);
-                else
-                    printf("Received chunk with %d elements\n", packet.numElements);
-
-                if (m_state != State::Connected)
-                    break;
             }
         }
     }
-
-    bool NetClient::Send(const ChunkPacket &packet)
+    
+    void NetClient::Dispatch(Buffer &buffer)
     {
-        if (!IsConnected())
-            return false;
+        if (buffer.size == 0)
+            return;
 
-        if (packet.numElements < 0 || packet.numElements > static_cast<int>(MaxElements))
-            return false;
-
-        u8 storage[4 + MaxElements * 4];
-        Buffer buffer{};
-        buffer.data = storage;
-        buffer.size = sizeof(storage);
-        buffer.index = 0;
-
-        packet.Write(buffer);
-
-        return m_iface->SendMessageToConnection(m_conn, storage, static_cast<uint32>(buffer.index), k_nSteamNetworkingSend_ReliableNoNagle, nullptr) == k_EResultOK;
+        switch (static_cast<PacketType>(ReadByte(buffer)))
+        {
+        case PacketType::Chunk:
+        {
+            ChunkPacket packet{};
+            if (packet.Read(buffer) && m_onChunk)
+                m_onChunk(packet);
+            break;
+        }
+        // add a case for each new type
+        default:
+            puts("Unknown packet type.");
+            break;
+        }
     }
 
     void NetClient::Disconnect()
